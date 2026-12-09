@@ -1,141 +1,55 @@
-# SMC Analyzer v4.0.0
+# پول ساختن — داشبورد تریدر (روش حمید)
 
-🚀 **Institutional Smart Money Concepts Analyzer** برای تحلیل لایو ارز دیجیتال
+اپ تریدر فارسی برای استفادهٔ روزمره: اسکن نواحی SMC، هشدار probe (۱۰٪)، تأیید ۹۰٪، دروازهٔ **دامیننس اول**، و ژورنال کاغذی.
 
-## 📊 ویژگی‌های اصلی
+> **فقط تحلیل.** هیچ سفارشی به صرافی ارسال نمی‌شود. خروجی‌ها مدل/ایجنت هستند — تضمین سود نیست.
 
-### Phase 1 - کیفیت ستاپ
-- ✅ **Smart Limit Entry** - ورود دقیق بجای Market Entry
-- ✅ **OB Detection** - شناسایی Order Block
-- ✅ **Session Filter** - فیلتر بر اساس جلسه معاملات (London/NY Open)
-- ✅ **ATR Volatility Filter** - فیلتر بر اساس نوسان‌پذیری
-- ✅ **Trend Strength** - تشخیص قوت روند
-
-### Phase 2 - Institutional Logic
-- ✅ **OI (Open Interest)** - ردیابی موضع‌های باز
-- ✅ **Funding Rate** - تشخیص زمان liquidation
-- ✅ **CVD (Cumulative Volume Delta)** - تعادل خرید/فروش
-- ✅ **Liquidation Heatmap** - نقشه liquidation
-- ✅ **Binance Aggressive Orders** - سفارش‌های تهاجمی
-
-### Phase 3 - Execution Engine
-- ✅ **Auto Limit Orders** - سفارش‌های محدود خودکار
-- ✅ **Partial TP** - خروج جزئی با سود
-- ✅ **Break Even Logic** - منطق برابری ریسک
-- ✅ **Trailing Stop** - توقف متحرک
-- ✅ **Position Sizing** - محاسبه حجم موضع
-
-### Phase 4 - AI Layer
-- ✅ **یادگیری از ژورنال** - بهبود از تجربیات
-- ✅ **Win Rate Tracking** - پیگیری نرخ موفقیت
-- ✅ **Setup Pattern Recognition** - شناسایی الگوهای موفق
-
-## 🛠 نصب و راه‌اندازی
+## اجرا
 
 ```bash
 npm install
+cp .env.example .env   # اختیاری
 npm start
 ```
 
-سپس به `http://localhost:3000` برروید
+سرویس روی `0.0.0.0:$PORT` (پیش‌فرض ۳۰۰۰) گوش می‌دهد — سازگار با Render.
 
-## 📱 سازگاری
+## دادهٔ LIVE در برابر DEMO
 
-- ✅ iPad
-- ✅ iPhone
-- ✅ macOS
-- ✅ Safari optimized
+| لایه | پیش‌فرض | توضیح |
+|------|---------|--------|
+| کندل ۱۵m/1h | **LIVE** | Binance Futures عمومی؛ در صورت قطع، Bitunix؛ در نهایت DEMO مصنوعی اگر `MARKET_DATA_MODE=auto` |
+| دامیننس | **LIVE PROXY** / DEMO | CoinGecko `BTC.D` تقریبی — سری کامل CRYPTOCAP:USDT.D/DXY نیاز به فید خصوصی دارد |
+| اجرا | هرگز | فقط ژورنال کاغذی پس از تأیید دستی |
 
-## 🔗 منابع داده
+برچسب‌ها در UI: `LIVE` / `LIVE PROXY` / `DEMO` / `کاغذی`.
 
-1. **CoinGlass** - سقف/کف، صرافی
-2. **TradingView** - چارت و تحلیل
-3. **CryptoQuant** - اسمارت پول
-4. **Lookonchain** - تراکنش‌های بزرگ
-5. **DexScreener** - Altcoin و DEX
-6. **TokenUnlocks** - Unlock و Vesting
-7. **DefiLlama** - TVL و Liquidity
-8. **Santiment** - Social Sentiment
-9. **Messari** - On-chain Metrics
-10. **CMC/CoinGecko** - قیمت و Volume
+## منطق سیگنال (خلاصه)
 
-## ⚙️ تنظیمات
+1. ساعت تهران ۰۷–۲۲ (اسکن اجباری با `?force=1` یا `IGNORE_TEHRAN_CLOCK=1`)
+2. دروازهٔ دامیننس — اگر مسدود باشد سیگنال ساخته نمی‌شود
+3. نقشهٔ OB / S/R / FVG روی کندل بسته‌شده
+4. لمس لبه ⇒ watch + probe در صورت پیش‌امتیاز ≥۷ و هم‌خوانی دامیننس
+5. فتیلهٔ رد + حد نصاب ۶/۱۰ + RR>1 ⇒ سیگنال ۹۰٪
+6. لانگ‌ها طبق سیاست ۵ دسامبر ۲۰۲۶ فقط کاغذی
 
-### محدودیت‌های سیستم
-- **سیگنال‌های خودکار**: فقط الارم (بدون اجرا)
-- **لورج > 15**: نیاز به تایید دستی
-- **لورج ≤ 15**: سیگنال خودکار
+جزئیات متدولوژی در نوت داخلی پروژه (`grok-analysis-synthesis.md`).
 
-### فیلترهای کیفیت
-- MIN_SCORE: 75 (درصد)
-- MIN_DISPLACEMENT: 0.5% (تغییر قیمت)
-- MIN_VOLUME: 1.5x (نسبت به میانگین)
-- MIN_IMBALANCE: 60% (نسبت Delta)
+## API
 
-## 📈 استراتژی تحلیل
+- `GET /api/health`
+- `GET /api/meta`
+- `GET /api/dominance`
+- `GET /api/scan?force=1`
+- `GET /api/state` / `/api/signals`
+- `POST /api/approve-signal` `{ "id": "..." }`
+- `GET /api/journal`
+- `GET /api/market/:symbol`
 
-### تحلیل چند تایم‌فریم
-1. **4H** - روند اصلی و کانال‌ها
-2. **1H** - حمایت/مقاومت ثانویه
-3. **15M** - نقاط ورود دقیق
+## متغیرهای محیطی
 
-### شناسایی ساختار
-- Break of Structure (BOS)
-- Change of Character (CHoCH)
-- Fair Value Gap (FVG)
-- Order Block (OB)
-- Liquidity Sweep
+ببینید `.env.example`. **هیچ سکرتی در ریپو نیست.** کلیدهای اختیاری (CoinGlass، تلگرام) فقط برای گسترش‌های بعدی.
 
-## 🎯 نحوه کار
+## منبع
 
-```
-مرحله 1: اسکن خودکار → BOS، CHoCH، FVG شناسایی
-         ↓
-مرحله 2: فیلتر کیفیت → Volume، Imbalance، ATR
-         ↓
-مرحله 3: شناسایی OB → Order Block Retest
-         ↓
-مرحله 4: Smart Entry → Limit Entry روی FVG/OB
-         ↓
-مرحله 5: TP/SL محاسبه → بر اساس Liquidity Pool
-         ↓
-مرحله 6: هشدار → الارم برای تایید دستی (Lev > 15)
-         ↓
-مرحله 7: اجرا → سفارش محدود خودکار
-```
-
-## 📊 نمایش سیگنال‌ها
-
-- **LONG** 🟢 - سیگنال خریدی
-- **SHORT** 🔴 - سیگنال فروشی
-- **⚠️ PENDING** - منتظر تایید
-- **✅ APPROVED** - تایید‌شده و اجرا‌شده
-
-## 🔔 نوع هشدار‌ها
-
-- 📢 **صوتی** - Beep برای هر سیگنال
-- 🟢 **بصری** - نوتیفیکیشن در صفحه
-- 📧 **ایمیل** - ارسال به ایمیل
-- 💬 **تلگرام** - پیام به ربات تلگرام
-
-## 📝 ژورنال
-
-تمام سیگنال‌های تایید‌شده در ژورنال ثبت می‌شوند:
-- Entry Price
-- Exit Price
-- Profit/Loss
-- Percentage Return
-- Time Open/Close
-
-## 🚨 توجه مهم
-
-⚠️ **این سیستم فقط برای تحلیل است**
-- الارم دهد تا تایید دستی انجام دهید
-- هرگز بدون بررسی سیگنال وارد نشوید
-- ریسک خود را مدیریت کنید
-
----
-
-**نسخه**: 4.0.0
-**آپدیت شده**: 2026-05-24
-**نویسنده**: SMC Analyzer Team
+منطق از مواد استراتژی حمید / ایجنت‌های روزمند و اسکلت قبلی SMC Analyzer v4 در همین ریپو.

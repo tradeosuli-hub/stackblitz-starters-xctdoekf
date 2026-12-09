@@ -1,12 +1,18 @@
+/**
+ * پول ساختن — داشبورد تریدر (روش حمید)
+ * فقط تحلیل؛ هیچ سفارشی ثبت نمی‌شود.
+ * Bind: 0.0.0.0:$PORT (Render)
+ */
+
 import express from 'express';
 import cors from 'cors';
+import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import dotenv from 'dotenv';
-import { SmartEntryEngine, BOSDetector, FVGDetector, SessionFilter, ATRFilter, TrendStrengthAnalyzer } from './server/analyzers/smcCore.js';
-import { DataAggregator } from './server/dataSources/aggregator.js';
-import { InstitutionalLogicEngine } from './server/analyzers/institutionalLogic.js';
-import { ExecutionManager } from './server/executors/executionEngine.js';
+import { ScanService } from './server/hamid/scanLoop.js';
+import { getDominanceSnapshot, engineClockOk, sendWindowOk } from './server/hamid/dominance.js';
+import { getKlines, getTickerPrice } from './server/market/klines.js';
+import { DEFAULT_SYMBOLS } from './server/hamid/constants.js';
 
 dotenv.config();
 
@@ -14,241 +20,119 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.static(join(__dirname, 'public')));
 
-// Initialize engines
-const smcCore = {
-  smartEntry: new SmartEntryEngine(),
-  bosDetector: new BOSDetector(),
-  fvgDetector: new FVGDetector(),
-  sessionFilter: new SessionFilter(),
-  atrFilter: new ATRFilter(),
-  trendAnalyzer: new TrendStrengthAnalyzer()
-};
+const scanner = new ScanService();
+const SCAN_MS = Number(process.env.SCAN_INTERVAL_MS || 180_000);
 
-const dataAggregator = new DataAggregator();
-const institutionalEngine = new InstitutionalLogicEngine();
-const executionManager = new ExecutionManager();
-
-// Store signals
-const signals = [];
-const journal = [];
-
-// ============================================
-// API Routes
-// ============================================
-
-app.get('/', (req, res) => {
-  res.sendFile(join(__dirname, 'public', 'index.html'));
-});
-
-app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'online', 
-    version: 'v4.0.0',
-    engines: {
-      smcCore: 'enabled',
-      dataAggregator: 'enabled',
-      institutional: 'enabled',
-      execution: 'enabled'
-    },
-    timestamp: new Date().toISOString() 
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'online',
+    app: 'pul-sakhtan-trader',
+    version: '5.0.0-hamid',
+    analysisOnly: true,
+    engineClockOk: engineClockOk(),
+    sendWindowOk: sendWindowOk(),
+    lastScan: scanner.lastScan,
+    timestamp: new Date().toISOString()
   });
 });
 
-/**
- * تحلیل یک سیکه
- */
-app.post('/api/analyze', async (req, res) => {
+app.get('/api/meta', (_req, res) => {
+  res.json({
+    method: 'Hamid dominance-first SMC',
+    disclaimer: 'خروجی مدل/ایجنت است؛ تضمین سود نیست. فقط تحلیل — بدون اجرای سفارش.',
+    liveVsDemo: {
+      candles: 'LIVE public Binance futures (Bitunix fallback) unless MARKET_DATA_MODE=demo',
+      dominance: 'LIVE PROXY via CoinGecko BTC.D, or DEMO if DOMINANCE_MODE=demo / feed fail',
+      execution: 'never — paper journal only'
+    },
+    symbols: (process.env.SCAN_SYMBOLS || DEFAULT_SYMBOLS.join(',')).split(','),
+    env: [
+      'PORT', 'HOST', 'SCAN_SYMBOLS', 'SCAN_INTERVAL_MS',
+      'MARKET_DATA_MODE=auto|live|demo',
+      'DOMINANCE_MODE=auto|live|demo',
+      'IGNORE_TEHRAN_CLOCK=1'
+    ]
+  });
+});
+
+app.get('/api/dominance', async (req, res) => {
   try {
-    const { symbol } = req.body;
-
-    if (!symbol) {
-      return res.status(400).json({ error: 'نماد سیکه الزامی است' });
-    }
-
-    // دریافت داده‌های کامل
-    const data = await dataAggregator.getComprehensiveData(symbol);
-
-    if (!data || !data.candles.klines || data.candles.klines.length === 0) {
-      return res.status(404).json({ error: 'داده یافت نشد' });
-    }
-
-    const candles = data.candles.klines;
-    const currentPrice = candles[candles.length - 1].close;
-
-    // تحلیل‌های متعدد
-    const bosAnalysis = smcCore.bosDetector.detectBOS(candles, 'LONG');
-    const fvgAnalysis = smcCore.fvgDetector.detectFVG(candles);
-    const sessionBias = smcCore.sessionFilter.getSessionBias();
-    const atr = smcCore.atrFilter.calculateATR(candles);
-    const volatilityHealth = smcCore.atrFilter.isVolatilityHealthy(atr, currentPrice);
-    const trendAnalysis = smcCore.trendAnalyzer.analyzeTrend(candles);
-    const institutional = await institutionalEngine.analyzeInstitutionalFlow(symbol, data);
-
-    // حساب‌کردن Score
-    let score = 0;
-    if (bosAnalysis) score += 25;
-    if (fvgAnalysis.length > 0) score += 20;
-    if (volatilityHealth) score += 15;
-    if (trendAnalysis.strength > 70) score += 20;
-    if (sessionBias.isLiquid) score += 10;
-    if (institutional.bias === 'NORMAL') score += 10;
-
-    const analysis = {
-      symbol,
-      timestamp: new Date().toISOString(),
-      currentPrice: parseFloat(currentPrice.toFixed(4)),
-      score: Math.min(score, 100),
-      signals: {
-        bos: bosAnalysis,
-        fvg: fvgAnalysis.slice(0, 3),
-        trend: trendAnalysis.direction,
-        session: sessionBias.session,
-        atr: {
-          value: parseFloat(atr.toFixed(4)),
-          healthy: volatilityHealth
-        },
-        institutional: institutional
-      },
-      recommendation: score > 75 ? 'STRONG_BUY' : score > 50 ? 'BUY' : 'CAUTION'
-    };
-
-    res.json(analysis);
-  } catch (error) {
-    console.error('خطا در تحلیل:', error);
-    res.status(500).json({ error: error.message });
+    const prefer = req.query.mode || process.env.DOMINANCE_MODE || 'auto';
+    const snap = await getDominanceSnapshot(prefer);
+    res.json(snap);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 
-/**
- * تولید سیگنال
- */
-app.post('/api/generate-signal', async (req, res) => {
+app.get('/api/scan', async (req, res) => {
   try {
-    const { symbol, analysis } = req.body;
-
-    if (!symbol || !analysis) {
-      return res.status(400).json({ error: 'نماد و تحلیل الزامی است' });
-    }
-
-    const signal = {
-      id: Date.now(),
-      symbol,
-      type: analysis.recommendation.includes('BUY') ? 'LONG' : 'SHORT',
-      entry: analysis.currentPrice,
-      sl: analysis.signals.fvg.length > 0 
-        ? analysis.signals.fvg[0].bottom 
-        : analysis.currentPrice * 0.97,
-      tp: analysis.signals.fvg.length > 0 
-        ? analysis.signals.fvg[0].top * 1.5 
-        : analysis.currentPrice * 1.15,
-      score: analysis.score,
-      status: 'PENDING',
-      timestamp: new Date().toISOString()
-    };
-
-    signal.rr = Math.abs(signal.tp - signal.entry) / Math.abs(signal.entry - signal.sl);
-
-    signals.push(signal);
-
-    res.json({ success: true, signal });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    const force = req.query.force === '1';
+    const state = await scanner.runScan({ force });
+    res.json(state);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 
-/**
- * دریافت سیگنال‌ها
- */
-app.get('/api/signals', (req, res) => {
-  const { status = 'PENDING' } = req.query;
-  const filtered = status ? signals.filter(s => s.status === status) : signals;
-  res.json({ count: filtered.length, signals: filtered });
+app.get('/api/state', (_req, res) => {
+  res.json(scanner.snapshot());
 });
 
-/**
- * تایید سیگنال و اجرا
- */
+app.get('/api/signals', (_req, res) => {
+  const s = scanner.snapshot();
+  res.json({
+    dominance: s.dominance,
+    probes: s.probes,
+    signals: s.signals,
+    ledger: s.ledger,
+    lastScan: s.lastScan,
+    marketModes: s.marketModes
+  });
+});
+
 app.post('/api/approve-signal', (req, res) => {
+  const { id, note } = req.body || {};
+  if (!id) return res.status(400).json({ error: 'id الزامی است' });
+  const entry = scanner.approve(id, note || '');
+  if (!entry) return res.status(404).json({ error: 'سیگنال پیدا نشد' });
+  res.json({ ok: true, entry, note: 'فقط ژورنال کاغذی — سفارشی ارسال نشد' });
+});
+
+app.get('/api/journal', (_req, res) => {
+  res.json({ journal: scanner.journal });
+});
+
+app.get('/api/market/:symbol', async (req, res) => {
   try {
-    const { id } = req.body;
-    const signal = signals.find(s => s.id === id);
-
-    if (!signal) {
-      return res.status(404).json({ error: 'سیگنال یافت نشد' });
-    }
-
-    signal.status = 'APPROVED';
-    journal.push({ ...signal, approvedAt: new Date().toISOString() });
-
-    res.json({ success: true, signal });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    const symbol = req.params.symbol.toUpperCase();
+    const interval = req.query.interval || '15m';
+    const [kl, px] = await Promise.all([
+      getKlines(symbol, interval, Number(req.query.limit) || 100),
+      getTickerPrice(symbol)
+    ]);
+    res.json({ symbol, ...kl, ticker: px });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 
-/**
- * دریافت ژورنال
- */
-app.get('/api/journal', (req, res) => {
-  res.json({ count: journal.length, journal });
+app.get('*', (_req, res) => {
+  res.sendFile(join(__dirname, 'public', 'index.html'));
 });
 
-/**
- * شناسایی فرصت‌های پول
- */
-app.post('/api/money-flow', async (req, res) => {
-  try {
-    const { symbols } = req.body;
-
-    if (!symbols || !Array.isArray(symbols)) {
-      return res.status(400).json({ error: 'لیست نمادها الزامی است' });
-    }
-
-    const moneyFlow = await dataAggregator.identifyMoneyFlow(symbols);
-    res.json({ count: moneyFlow.length, opportunities: moneyFlow });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-/**
- * بازیابی اطلاعات بازار
- */
-app.get('/api/market-data/:symbol', async (req, res) => {
-  try {
-    const { symbol } = req.params;
-    const data = await dataAggregator.getComprehensiveData(symbol);
-
-    if (!data) {
-      return res.status(404).json({ error: 'داده یافت نشد' });
-    }
-
-    res.json(data);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-/**
- * Error handling
- */
-app.use((err, req, res, next) => {
-  console.error('Error:', err);
-  res.status(500).json({ error: err.message });
-});
-
-app.listen(PORT, () => {
-  console.log(`🚀 SMC Analyzer v4 running on http://localhost:${PORT}`)
-  console.log(`📊 Engines:`)
-  console.log(`   - Smart Money Concepts (SMC)`)
-  console.log(`   - Data Aggregator (10 sources)`)
-  console.log(`   - Institutional Logic`)
-  console.log(`   - Execution Manager`);
+app.listen(PORT, HOST, () => {
+  console.log(`Trader app on http://${HOST}:${PORT}`);
+  // اسکن اولیه با force تا در هر ساعتی UI پر شود؛ ساعت تهران در پاسخ مشخص است
+  scanner.runScan({ force: true }).catch((e) => console.error('initial scan', e.message));
+  setInterval(() => {
+    scanner.runScan({ force: process.env.IGNORE_TEHRAN_CLOCK === '1' }).catch(() => {});
+  }, SCAN_MS);
 });
