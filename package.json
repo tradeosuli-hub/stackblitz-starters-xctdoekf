@@ -1,18 +1,67 @@
 {
   "name": "pul-sakhtan-trader",
   "private": true,
-  "version": "5.0.0",
+  "version": "5.1.0",
+  "description": "پول ساختن — داشبورد تریدر روش حمید (وب + دسکتاپ Electron)",
   "type": "module",
+  "main": "desktop/main.cjs",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "desktop": "electron .",
+    "desktop:dev": "electron .",
+    "desktop:build": "electron-builder --publish never",
+    "desktop:build:linux": "electron-builder --linux AppImage deb --publish never",
+    "desktop:build:win": "electron-builder --win nsis --publish never",
+    "desktop:build:mac": "electron-builder --mac dmg --publish never"
   },
   "dependencies": {
-    "express": "^4.18.2",
+    "axios": "^1.6.2",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
-    "axios": "^1.6.2",
-    "ws": "^8.14.2",
-    "lodash": "^4.17.21"
+    "express": "^4.18.2",
+    "lodash": "^4.17.21",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.pulsakhtan.trader",
+    "productName": "PulSakhtan Trader",
+    "copyright": "Analysis-only — no order execution",
+    "directories": {
+      "output": "dist",
+      "buildResources": "desktop/build"
+    },
+    "files": [
+      "desktop/**/*",
+      "public/**/*",
+      "server/**/*",
+      "index.js",
+      "package.json",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!dist/**/*"
+    ],
+    "extraMetadata": {
+      "main": "desktop/main.cjs"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Finance",
+      "maintainer": "pul-sakhtan"
+    },
+    "win": {
+      "target": ["nsis"]
+    },
+    "mac": {
+      "target": ["dmg"],
+      "category": "public.app-category.finance"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
