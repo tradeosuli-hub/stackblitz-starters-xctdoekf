@@ -53,6 +53,17 @@ npm run desktop:build    # نصب‌کننده برای سیستم فعلی
 
 جزئیات متدولوژی در نوت داخلی پروژه (`grok-analysis-synthesis.md`).
 
+## بک‌تست و صحت‌سنجی
+
+```bash
+IGNORE_TEHRAN_CLOCK=1 npm run verify    # health + live scan + pipeline smoke
+npm run backtest                        # historical Hamid probe→confirm on public klines
+IGNORE_TEHRAN_CLOCK=1 npm run test:pipeline
+```
+
+متغیرهای مفید: `BACKTEST_DAYS`, `BACKTEST_SYMBOLS`, `BACKTEST_DOMINANCE=demo|auto`, `BACKTEST_OUT`.  
+دامیننس در بک‌تست به‌خاطر نبود سری عمومی CRYPTOCAP معمولاً DEMO فریز می‌شود — جزئیات در گزارش پروژه.
+
 ## API
 
 - `GET /api/health`
