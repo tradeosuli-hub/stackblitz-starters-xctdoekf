@@ -3,176 +3,638 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>پول ساختن — داشبورد تریدر</title>
+<title>پول ساختن — پول با دقت، نه شانس</title>
+<meta name="description" content="پول ساختن — داشبورد تریدر روش حمید: دامیننس اول، نقشه ناحیه، probe و تأیید. فقط تحلیل.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b0c0e;--bg2:#111217;--pn:#181b1f;--bd:#2c3235;
-  --tx:#d8d9da;--mu:#8e8e8e;--dim:#6e6e6e;
-  --gr:#73bf69;--rd:#f2495c;--ye:#fade2a;--bl:#5794f2;--or:#ff9830;
-  --hdr:56px;
+  --ink:#010613;
+  --ink-2:#0a1020;
+  --panel:#141925;
+  --line:rgba(255,255,255,.12);
+  --line-strong:rgba(255,255,255,.22);
+  --ice:#9bb6cb;
+  --ice-bright:#c7d8e6;
+  --fog:#a8b0bd;
+  --paper:#ece8e1;
+  --paper-ink:#12151c;
+  --ok:#7fbf8a;
+  --warn:#d4b35a;
+  --bad:#d36b76;
+  --tx:#f4f6f8;
+  --nav-h:72px;
+  --ease:cubic-bezier(.22,.61,.36,1);
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.65 Vazirmatn,Tahoma,sans-serif}
+html{scroll-behavior:smooth}
 body{
-  min-height:100vh;
+  margin:0;
+  color:var(--tx);
+  background:var(--ink);
+  font-family:Vazirmatn,Outfit,sans-serif;
+  font-weight:400;
+  line-height:1.65;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+img{max-width:100%;display:block}
+.en{
+  font-family:"Barlow Condensed",Outfit,sans-serif;
+  letter-spacing:.04em;text-transform:uppercase;
+  unicode-bidi:isolate;
+}
+.en-ltr{
+  direction:ltr;
+  unicode-bidi:isolate;
+  text-align:start;
+  width:fit-content;
+  max-width:100%;
+  margin-inline-end:auto;
+}
+code{font-family:Outfit,ui-monospace,monospace;font-size:.92em;direction:ltr;unicode-bidi:isolate}
+.mute{color:var(--fog)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+/* —— atmosphere —— */
+.atmosphere{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:
-    radial-gradient(1200px 500px at 90% -10%, #1a2433 0%, transparent 55%),
-    radial-gradient(900px 400px at -10% 20%, #152018 0%, transparent 50%),
-    var(--bg);
+    radial-gradient(900px 520px at 78% 18%, rgba(110,139,169,.28), transparent 60%),
+    radial-gradient(700px 480px at 12% 70%, rgba(30,48,72,.55), transparent 55%),
+    linear-gradient(180deg, #010613 0%, #070d1a 45%, #010613 100%);
 }
-a{color:#9cc2ff;text-decoration:none}
-header.top{
-  position:sticky;top:0;z-index:30;
-  background:rgba(11,12,14,.92);backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--bd);
-  padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;
-  align-items:center;justify-content:space-between;min-height:var(--hdr);
+.atmosphere::before{
+  content:"";
+  position:absolute;inset:0;
+  background:
+    linear-gradient(105deg, transparent 40%, rgba(155,182,203,.05) 48%, transparent 56%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 46px,
+      rgba(255,255,255,.015) 46px 47px
+    );
+  animation:drift 18s linear infinite;
+  opacity:.9;
 }
-header .brand{font-size:16px;font-weight:800;letter-spacing:-.02em;color:#fff}
-header .brand span{color:var(--gr);font-weight:600;font-size:12px;margin-right:8px}
-.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pill{
-  display:inline-flex;align-items:center;gap:5px;font-size:11px;
-  border-radius:999px;padding:2px 9px;border:1px solid var(--bd);background:#142018;color:var(--mu);
+.atmosphere::after{
+  content:"";
+  position:absolute;left:0;right:0;bottom:0;height:42%;
+  background:
+    linear-gradient(180deg, transparent, rgba(1,6,19,.35)),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 18px,
+      rgba(155,182,203,.035) 18px 19px
+    );
+  mask-image:linear-gradient(180deg, transparent, #000 40%);
+  animation:reflect 9s ease-in-out infinite alternate;
 }
-.pill.live{color:var(--gr);border-color:#1f3b23;background:#142018}
-.pill.demo{color:var(--ye);border-color:#3b351f;background:#1c1a10}
-.pill.blocked{color:var(--rd);border-color:#3b1f23;background:#1c1012}
-.pill.reconnecting{color:var(--or);border-color:#3b2a1f;background:#1c1510}
-.livebar{
-  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;
-  padding:8px 14px;border-bottom:1px solid var(--bd);background:rgba(20,24,28,.9);
+@keyframes drift{to{transform:translateX(-47px)}}
+@keyframes reflect{from{opacity:.55}to{opacity:.95}}
+
+/* —— top nav —— */
+.topnav{
+  position:fixed;inset:0 0 auto;z-index:40;
+  height:var(--nav-h);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(18px,4vw,48px);
+  background:linear-gradient(180deg, rgba(1,6,19,.72), rgba(1,6,19,0));
+  backdrop-filter:blur(0px);
+  transition:background .35s var(--ease), backdrop-filter .35s var(--ease);
+}
+.topnav.scrolled{
+  background:rgba(1,6,19,.88);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand-mark{
+  display:flex;flex-direction:column;gap:2px;line-height:1.1;
+}
+.brand-mark .fa{
+  font-size:clamp(18px,2.2vw,22px);font-weight:800;letter-spacing:-.02em;
+}
+.brand-mark .en{
+  font-size:11px;color:var(--ice);font-weight:600;letter-spacing:.22em;
+}
+.nav-links{
+  display:none;gap:28px;align-items:center;
+  font-size:12px;color:var(--fog);letter-spacing:.08em;
+}
+.nav-links a{transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 16px;
+  border:1px solid var(--line-strong);
+  font-size:12px;font-weight:600;letter-spacing:.04em;
+  transition:background .25s,border-color .25s,color .25s;
+}
+.nav-cta:hover{background:rgba(255,255,255,.06);border-color:#fff}
+@media(min-width:900px){.nav-links{display:flex}}
+
+/* —— section rail —— */
+.rail{
+  position:fixed;top:50%;transform:translateY(-50%);
+  inset-inline-start:18px;z-index:35;
+  display:none;flex-direction:column;align-items:center;gap:0;
+  writing-mode:horizontal-tb;
+}
+.rail::before{
+  content:"";position:absolute;top:8px;bottom:8px;width:1px;background:var(--line);
+}
+.rail a{
+  position:relative;z-index:1;
+  width:28px;height:28px;margin:4px 0;
+  display:grid;place-items:center;
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:11px;letter-spacing:.08em;color:var(--fog);
+  transition:color .2s;
+}
+.rail a::after{
+  content:"";position:absolute;width:6px;height:6px;border-radius:50%;
+  border:1px solid currentColor;background:transparent;
+  inset-inline-start:50%;top:50%;transform:translate(-50%,-50%);
+  transition:background .25s, box-shadow .25s;
+}
+.rail a span{opacity:0;position:absolute;width:1px;height:1px;overflow:hidden}
+.rail a.active{color:#fff}
+.rail a.active::after{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.08)}
+@media(min-width:1100px){.rail{display:flex}}
+
+/* —— hero —— */
+.hero{
+  min-height:100svh;
+  display:grid;
+  align-content:center;
+  padding:calc(var(--nav-h) + 24px) clamp(18px,5vw,72px) 72px;
+  position:relative;
+}
+.hero-stage{
+  position:absolute;inset:0;z-index:-1;overflow:hidden;
+}
+.hero-stage .beam{
+  position:absolute;width:2px;height:55%;
+  bottom:0;background:linear-gradient(180deg, transparent, rgba(199,216,230,.55));
+  filter:blur(.4px);
+  animation:beam 4.5s ease-in-out infinite;
+  opacity:.55;
+}
+.hero-stage .beam:nth-child(1){inset-inline-start:18%;animation-delay:0s}
+.hero-stage .beam:nth-child(2){inset-inline-start:34%;height:42%;animation-delay:.7s;opacity:.35}
+.hero-stage .beam:nth-child(3){inset-inline-start:58%;height:62%;animation-delay:1.3s}
+.hero-stage .beam:nth-child(4){inset-inline-start:76%;height:48%;animation-delay:2s;opacity:.4}
+@keyframes beam{
+  0%,100%{transform:scaleY(.92);opacity:.35}
+  50%{transform:scaleY(1);opacity:.75}
+}
+.hero-stage .horizon{
+  position:absolute;left:-10%;right:-10%;bottom:12%;
+  height:1px;background:linear-gradient(90deg, transparent, rgba(155,182,203,.45), transparent);
+}
+.hero-copy{max-width:920px;position:relative}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:12px;color:var(--ice);margin-bottom:18px;
+  opacity:0;transform:translateY(18px);animation:rise .9s var(--ease) .15s forwards;
+}
+.hero-kicker::before{content:"";width:28px;height:1px;background:var(--ice)}
+.hero-brand{
+  font-size:clamp(42px,9vw,96px);
+  font-weight:800;
+  line-height:.95;
+  letter-spacing:-.03em;
+  margin:0 0 14px;
+  opacity:0;transform:translateY(28px);animation:rise 1s var(--ease) .28s forwards;
+}
+.hero-headline{
+  margin:0 0 16px;
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:clamp(28px,5.6vw,56px);
+  font-weight:700;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  line-height:1.05;
+  max-width:16ch;
+  opacity:0;transform:translateY(28px);animation:rise 1s var(--ease) .42s forwards;
+}
+.hero-lead{
+  margin:0 0 28px;
+  max-width:38ch;
+  color:var(--fog);
+  font-size:clamp(14px,1.5vw,17px);
+  opacity:0;transform:translateY(22px);animation:rise 1s var(--ease) .55s forwards;
+}
+.cta-row{
+  display:flex;flex-wrap:wrap;gap:12px;
+  opacity:0;transform:translateY(18px);animation:rise 1s var(--ease) .7s forwards;
+}
+.btn-fill,.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;padding:0 22px;
+  font-weight:700;font-size:14px;
+  transition:transform .2s var(--ease), background .2s, color .2s, border-color .2s;
+}
+.btn-fill{background:var(--ice-bright);color:var(--ink)}
+.btn-fill:hover{transform:translateY(-1px);background:#fff}
+.btn-ghost{border:1px solid var(--line-strong)}
+.btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.04)}
+@keyframes rise{to{opacity:1;transform:none}}
+
+.live-chip{
+  position:absolute;
+  inset-inline-end:clamp(18px,5vw,72px);
+  bottom:28px;
+  display:none;
+  align-items:center;gap:10px;
+  padding:10px 14px;
+  border:1px solid var(--line);
+  background:rgba(10,16,32,.55);
+  backdrop-filter:blur(10px);
   font-size:12px;
+  opacity:0;animation:rise 1s var(--ease) .9s forwards;
 }
-.livebar .dot{
-  width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:6px;
-  background:var(--mu);box-shadow:0 0 0 0 rgba(115,191,105,.55);
+.live-chip .dot{
+  width:8px;height:8px;border-radius:50%;background:var(--fog);
 }
-.livebar.online .dot{background:var(--gr);animation:pulse 1.8s ease-out infinite}
-.livebar.reconnecting .dot{background:var(--or);animation:pulse 1s ease-out infinite}
-.livebar.offline .dot{background:var(--rd)}
+.live-chip.online .dot{background:var(--ok);box-shadow:0 0 0 0 rgba(127,191,138,.5);animation:pulse 1.8s ease-out infinite}
+.live-chip.offline .dot{background:var(--bad)}
+.live-chip.reconnecting .dot{background:var(--warn)}
 @keyframes pulse{
-  0%{box-shadow:0 0 0 0 rgba(115,191,105,.5)}
-  70%{box-shadow:0 0 0 8px rgba(115,191,105,0)}
-  100%{box-shadow:0 0 0 0 rgba(115,191,105,0)}
+  0%{box-shadow:0 0 0 0 rgba(127,191,138,.45)}
+  70%{box-shadow:0 0 0 8px transparent}
+  100%{box-shadow:0 0 0 0 transparent}
 }
-.livebar .meta{color:var(--mu)}
-.livebar b{color:var(--tx);font-weight:700}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 14px 6px}
-@media(min-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.kpi{background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;position:relative;overflow:hidden}
-.kpi::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent,#2c3235)}
-.kpi .l{color:var(--mu);font-size:11px;margin-bottom:2px}
-.kpi .v{font-size:20px;font-weight:800;line-height:1.25;margin:0}
-.kpi .s{color:var(--mu);font-size:11.5px;margin-top:3px}
-.kpi.ok{--accent:var(--gr)}.kpi.warn{--accent:var(--ye)}.kpi.fail{--accent:var(--rd)}.kpi.info{--accent:var(--bl)}
-nav.tabs{
-  position:sticky;top:var(--hdr);z-index:25;background:rgba(11,12,14,.96);
-  border-bottom:1px solid var(--bd);display:flex;gap:2px;padding:0 8px;overflow-x:auto;
+@media(min-width:900px){.live-chip{display:inline-flex}}
+
+/* —— shared sections —— */
+.section{
+  padding:clamp(64px,10vw,120px) clamp(18px,5vw,72px);
+  position:relative;
 }
-nav.tabs button{
-  flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;
-  color:var(--mu);padding:12px 12px;font:inherit;font-weight:600;cursor:pointer;
+.section-label{
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:13px;letter-spacing:.2em;color:var(--ice);
+  margin-bottom:14px;text-transform:uppercase;
 }
-nav.tabs button.active{color:#fff;border-bottom-color:var(--bl)}
-main{padding:12px 14px 40px;max-width:1100px;margin:0 auto}
-.note{background:#141619;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;color:var(--mu);font-size:12.5px;margin-bottom:12px}
-.card{
-  background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:10px;
-  border-right:3px solid var(--gr);
+.section-title{
+  margin:0 0 12px;
+  font-size:clamp(28px,4.5vw,48px);
+  font-weight:800;line-height:1.15;letter-spacing:-.02em;
+  max-width:18ch;
 }
-.card.short{border-right-color:var(--rd)}
-.card.probe{border-right-color:var(--or)}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.sym{font-weight:800;font-size:15px}
-.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
-.badge.long{background:#142018;color:var(--gr)}
-.badge.short{background:#1c1012;color:var(--rd)}
-.badge.paper{background:#1c1a10;color:var(--ye)}
-.badge.live{background:#10181c;color:var(--bl)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;text-align:center}
-.grid3 div{background:#111217;border-radius:8px;padding:8px;font-size:12px}
-.grid3 b{display:block;font-size:14px;margin-top:2px}
-.btn{
-  width:100%;margin-top:8px;border:0;border-radius:8px;padding:10px;
-  background:var(--bl);color:#fff;font:inherit;font-weight:700;cursor:pointer;
+.section-title.en{
+  font-family:"Barlow Condensed",sans-serif;
+  letter-spacing:.03em;text-transform:uppercase;font-weight:700;
+  max-width:22ch;
 }
-.btn:disabled{opacity:.5;cursor:default}
-.btn.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx)}
-.actions{display:flex;gap:8px;margin:8px 0 14px}
-.actions .btn{width:auto;flex:1}
-.muted{color:var(--mu);font-size:12px}
-.param{display:inline-block;margin:2px 0 2px 6px;padding:1px 6px;border-radius:4px;font-size:11px;background:#111217;border:1px solid var(--bd)}
-.param.ok{border-color:#1f3b23;color:var(--gr)}
-.param.no{border-color:#3b1f23;color:var(--rd)}
-.param.na{color:var(--dim)}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{border-bottom:1px solid var(--bd);padding:8px 6px;text-align:right}
-th{color:var(--mu);font-weight:600}
-.hidden{display:none}
-footer{padding:16px 14px 28px;color:var(--dim);font-size:11.5px;text-align:center}
+.section-lead{margin:0 0 36px;color:var(--fog);max-width:52ch;font-size:15px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease), transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* method pillars — interaction strip, not hero cards */
+.pillars{
+  display:grid;gap:1px;background:var(--line);
+  border:1px solid var(--line);
+}
+@media(min-width:800px){.pillars{grid-template-columns:repeat(4,1fr)}}
+.pillar{
+  background:rgba(10,16,32,.72);
+  padding:28px 22px 26px;
+  min-height:220px;
+  transition:background .3s var(--ease);
+  text-align:start;
+}
+.pillar:hover,.pillar:focus-visible{background:rgba(28,36,52,.95);outline:none}
+.pillar .idx{
+  font-family:"Barlow Condensed",sans-serif;
+  font-size:13px;letter-spacing:.18em;color:var(--ice);margin-bottom:28px;
+}
+.pillar h3{margin:0 0 10px;font-size:18px;font-weight:700}
+.pillar p{margin:0;color:var(--fog);font-size:13.5px;line-height:1.7}
+
+/* —— live pulse —— */
+.pulse-grid{
+  display:grid;gap:18px;
+}
+@media(min-width:960px){
+  .pulse-grid{grid-template-columns:1.1fr .9fr;align-items:stretch}
+}
+.gauge-panel,.feed-panel{
+  border:1px solid var(--line);
+  background:linear-gradient(160deg, rgba(20,25,37,.9), rgba(8,12,22,.75));
+  padding:22px;
+  min-height:320px;
+}
+.gauge-head,.feed-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin-bottom:18px;flex-wrap:wrap;
+}
+.gauge-head h3,.feed-head h3{margin:0;font-size:16px;font-weight:700}
+.tag{
+  font-size:11px;padding:4px 8px;border:1px solid var(--line);
+  color:var(--fog);letter-spacing:.04em;
+}
+.tag.ok{color:var(--ok);border-color:rgba(127,191,138,.35)}
+.tag.warn{color:var(--warn);border-color:rgba(212,179,90,.35)}
+.tag.bad{color:var(--bad);border-color:rgba(211,107,118,.35)}
+.dom-score{
+  display:grid;grid-template-columns:140px 1fr;gap:18px;align-items:center;
+}
+@media(max-width:560px){.dom-score{grid-template-columns:1fr}}
+.ring{
+  width:140px;height:140px;margin-inline:auto;position:relative;
+}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .track{stroke:rgba(255,255,255,.08)}
+.ring .value{stroke:var(--ice-bright);stroke-linecap:round;
+  stroke-dasharray:339.3;stroke-dashoffset:339.3;
+  transition:stroke-dashoffset 1.1s var(--ease), stroke .3s}
+.ring .center{
+  position:absolute;inset:0;display:grid;place-content:center;text-align:center;
+  transform:rotate(0);
+}
+.ring .center b{font-size:28px;font-weight:800;line-height:1}
+.ring .center span{font-size:11px;color:var(--fog)}
+.dom-meta{display:grid;gap:10px}
+.dom-meta .row{
+  display:flex;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;
+}
+.dom-meta .row:last-child{border-bottom:0}
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;
+}
+.kpi-strip div{
+  border:1px solid var(--line);padding:12px 10px;text-align:center;
+}
+.kpi-strip .l{font-size:11px;color:var(--fog);margin-bottom:4px}
+.kpi-strip .v{font-size:20px;font-weight:800}
+.signal-list{display:grid;gap:10px;max-height:360px;overflow:auto}
+.signal-item{
+  display:grid;grid-template-columns:1fr auto;gap:8px;
+  padding:12px 12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.02);
+  transition:border-color .2s, background .2s;
+}
+.signal-item:hover{border-color:var(--line-strong);background:rgba(255,255,255,.04)}
+.signal-item .sym{font-weight:800;font-size:14px}
+.signal-item .side{font-size:11px;color:var(--ice)}
+.signal-item .side.short{color:var(--bad)}
+.signal-item .side.long{color:var(--ok)}
+.signal-item .meta{font-size:12px;color:var(--fog);grid-column:1/-1}
+.empty-note{color:var(--fog);font-size:13.5px;padding:18px 4px}
+.actions-inline{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.actions-inline button,.actions-inline a{
+  min-height:40px;padding:0 14px;border:1px solid var(--line-strong);font-size:13px;font-weight:600;
+}
+.actions-inline button:hover,.actions-inline a:hover{background:rgba(255,255,255,.05)}
+
+/* —— light chapter (reel-style flip) —— */
+.chapter-light{
+  background:
+    linear-gradient(180deg, #e9e4db 0%, #f3efe8 40%, #ebe6de 100%);
+  color:var(--paper-ink);
+}
+.chapter-light .section-label{color:#5b6d7d}
+.chapter-light .section-lead{color:#4d5563}
+.chapter-light .split{
+  display:grid;gap:28px;align-items:center;
+}
+@media(min-width:900px){
+  .chapter-light .split{grid-template-columns:1.05fr .95fr;gap:48px}
+}
+.chapter-light .giant{
+  font-family:"Barlow Condensed",Vazirmatn,sans-serif;
+  font-size:clamp(40px,8vw,88px);
+  line-height:.95;font-weight:800;margin:0 0 18px;letter-spacing:-.02em;
+}
+.chapter-light .panel{
+  min-height:320px;
+  background:
+    radial-gradient(420px 220px at 70% 30%, rgba(110,139,169,.35), transparent 60%),
+    linear-gradient(160deg,#121821,#070b14);
+  color:#fff;
+  border:1px solid rgba(18,21,28,.12);
+  padding:28px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  position:relative;overflow:hidden;
+}
+.chapter-light .panel::before{
+  content:"";position:absolute;inset:auto 12% -20% 12%;height:60%;
+  background:radial-gradient(ellipse at center, rgba(199,216,230,.35), transparent 70%);
+  filter:blur(8px);
+  animation:reflect 6s ease-in-out infinite alternate;
+}
+.chapter-light .panel .en{
+  position:relative;font-size:clamp(28px,3.5vw,40px);font-weight:700;margin:0 0 8px;
+}
+.chapter-light .panel p{position:relative;margin:0;color:var(--fog);font-size:14px;max-width:34ch}
+
+/* —— site footer / CTA —— */
+.finale{
+  padding:clamp(72px,12vw,140px) clamp(18px,5vw,72px);
+  text-align:center;
+  background:
+    radial-gradient(700px 300px at 50% 0%, rgba(155,182,203,.18), transparent 60%),
+    var(--ink);
+}
+.finale h2{
+  margin:0 0 14px;
+  font-size:clamp(32px,6vw,64px);
+  font-weight:800;letter-spacing:-.03em;
+}
+.finale p{margin:0 auto 28px;max-width:42ch;color:var(--fog)}
+.site-foot{
+  padding:28px clamp(18px,5vw,72px) 40px;
+  border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;
+  color:var(--fog);font-size:12px;
+}
+.site-foot a{text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:899px){
+  .hero{padding-bottom:48px}
+  .live-chip{display:inline-flex;position:static;margin-top:28px;width:fit-content}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">پول ساختن <span>روش حمید · فقط تحلیل</span></div>
-  <div class="pills" id="statusPills">
-    <span class="pill">در حال بارگذاری…</span>
-  </div>
+<div class="atmosphere" aria-hidden="true"></div>
+
+<header class="topnav" id="topnav">
+  <a class="brand-mark" href="#top" aria-label="پول ساختن">
+    <span class="fa">پول ساختن</span>
+    <span class="en">PUL SAKHTAN</span>
+  </a>
+  <nav class="nav-links" aria-label="اصلی">
+    <a href="#method">روش</a>
+    <a href="#pulse">نبض زنده</a>
+    <a href="#story">محصول</a>
+    <a href="app.html">داشبورد</a>
+  </nav>
+  <a class="nav-cta" href="app.html">ورود به داشبورد ←</a>
 </header>
 
-<div class="livebar reconnecting" id="liveBar" aria-live="polite">
-  <div>
-    <span class="dot" aria-hidden="true"></span>
-    <b id="liveLabel">در حال اتصال…</b>
-    <span class="meta" id="liveDetail"> —</span>
-  </div>
-  <div class="meta" id="liveMeta">همگام‌سازی خودکار فعال است</div>
-</div>
-
-<section class="kpis" id="kpis"></section>
-
-<nav class="tabs" id="tabs">
-  <button data-tab="signals" class="active">سیگنال‌ها</button>
-  <button data-tab="probes">هشدارها</button>
-  <button data-tab="watches">زیر نظر</button>
-  <button data-tab="dominance">دامیننس</button>
-  <button data-tab="watch">نقشه ارزها</button>
-  <button data-tab="journal">ژورنال</button>
+<nav class="rail" aria-label="بخش‌ها">
+  <a href="#top" data-sec="top" class="active" title="شروع"><span>01</span></a>
+  <a href="#method" data-sec="method" title="روش"><span>02</span></a>
+  <a href="#pulse" data-sec="pulse" title="نبض"><span>03</span></a>
+  <a href="#story" data-sec="story" title="داستان"><span>04</span></a>
+  <a href="#finale" data-sec="finale" title="شروع"><span>05</span></a>
 </nav>
 
-<main>
-  <div class="note" id="disclaimer">
-    خروجی‌ها <b>مدل/ایجنت</b> هستند، نه توصیهٔ مالی و نه تضمین سود.
-    کندل‌ها در صورت دسترسی <b>LIVE</b> از API عمومی صرافی؛ دامیننس اغلب <b>LIVE PROXY</b> یا <b>DEMO</b>.
-    هیچ سفارشی ثبت نمی‌شود.
-  </div>
-  <div class="actions">
-    <button class="btn" id="btnScan">اسکن دوباره (اجباری)</button>
-    <button class="btn ghost" id="btnRefresh">بازخوانی وضعیت</button>
-  </div>
+<main id="top">
+  <section class="hero" data-rail="top">
+    <div class="hero-stage" aria-hidden="true">
+      <span class="beam"></span><span class="beam"></span><span class="beam"></span><span class="beam"></span>
+      <span class="horizon"></span>
+    </div>
+    <div class="hero-copy">
+      <div class="hero-kicker en en-ltr">01 — LIVE ANALYSIS · PAPER ONLY</div>
+      <h1 class="hero-brand">پول ساختن</h1>
+      <p class="hero-headline en en-ltr">Dominance first. Then the zone.</p>
+      <p class="hero-lead">داشبورد تریدر روش حمید — دروازهٔ دامیننس، نقشهٔ ناحیه، probe ده درصد، تأیید نود درصد. فقط تحلیل؛ بدون سفارش واقعی.</p>
+      <div class="cta-row">
+        <a class="btn-fill" href="#pulse">مشاهده نبض زنده</a>
+        <a class="btn-ghost" href="app.html">باز کردن داشبورد کامل</a>
+      </div>
+    </div>
+    <div class="live-chip reconnecting" id="liveChip" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="liveChipText">در حال اتصال…</span>
+    </div>
+  </section>
 
-  <section id="view-signals"></section>
-  <section id="view-probes" class="hidden"></section>
-  <section id="view-watches" class="hidden"></section>
-  <section id="view-dominance" class="hidden"></section>
-  <section id="view-watch" class="hidden"></section>
-  <section id="view-journal" class="hidden"></section>
+  <section class="section" id="method" data-rail="method">
+    <div class="reveal">
+      <div class="section-label en en-ltr">02 — METHOD</div>
+      <h2 class="section-title">چهار قدم؛ یک ترکیب</h2>
+      <p class="section-lead">مثل یک صحنهٔ سینمایی — هر بخش یک کار دارد. دامیننس در را باز می‌کند؛ ناحیه مسیر می‌سازد؛ probe لمس می‌کند؛ تأیید ثبت کاغذی می‌شود.</p>
+    </div>
+    <div class="pillars reveal">
+      <button class="pillar" type="button" data-jump="#pulse">
+        <div class="idx en">01</div>
+        <h3>دامیننس اول</h3>
+        <p>رژیم بازار و امتیاز دروازه قبل از هر سیگنال. بدون هم‌خوانی، مسیر مسدود است.</p>
+      </button>
+      <button class="pillar" type="button" data-jump="app.html#view-watch">
+        <div class="idx en">02</div>
+        <h3>نقشه ناحیه</h3>
+        <p>OB و شکست روی نقشه ارزها — لبه لمس‌شده مشخص می‌شود، نه حدس.</p>
+      </button>
+      <button class="pillar" type="button" data-jump="app.html">
+        <div class="idx en">03</div>
+        <h3>Probe ۱۰٪</h3>
+        <p>هشدار لمس با پیش‌امتیاز؛ ورود آزمایشی کوچک قبل از تعهد کامل.</p>
+      </button>
+      <button class="pillar" type="button" data-jump="app.html">
+        <div class="idx en">04</div>
+        <h3>تأیید ۹۰٪</h3>
+        <p>پارامترهای مدل و ژورنال کاغذی. هیچ سفارشی به صرافی نمی‌رود.</p>
+      </button>
+    </div>
+  </section>
+
+  <section class="section" id="pulse" data-rail="pulse">
+    <div class="reveal">
+      <div class="section-label en en-ltr">03 — LIVE PULSE</div>
+      <h2 class="section-title en en-ltr">Inspected. Documented. Live.</h2>
+      <p class="section-lead">ویجت‌های زیر به موتور واقعی <code dir="ltr">/api/state</code> وصل‌اند (دامیننس داخل همین پاسخ). اگر فید قطع شود، برچسب DEMO/PROXY دیده می‌شود — نه دادهٔ ساختگی پنهان.</p>
+    </div>
+    <div class="pulse-grid reveal">
+      <div class="gauge-panel">
+        <div class="gauge-head">
+          <h3>دروازه دامیننس</h3>
+          <span class="tag" id="domTag">—</span>
+        </div>
+        <div class="dom-score">
+          <div class="ring" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle class="track" cx="60" cy="60" r="54"></circle>
+              <circle class="value" id="domRing" cx="60" cy="60" r="54"></circle>
+            </svg>
+            <div class="center">
+              <b id="domScoreVal">—</b>
+              <span>امتیاز</span>
+            </div>
+          </div>
+          <div class="dom-meta">
+            <div class="row"><span class="mute">رژیم</span><b id="domRegime">—</b></div>
+            <div class="row"><span class="mute">BTC.D پروکسی</span><b id="domBtc">—</b></div>
+            <div class="row"><span class="mute">تغییر ۲۴س مارکت</span><b id="domChg">—</b></div>
+            <div class="row"><span class="mute">تهران</span><b id="domTehran">—</b></div>
+          </div>
+        </div>
+        <div class="kpi-strip">
+          <div><div class="l">سیگنال</div><div class="v" id="kpiSig">0</div></div>
+          <div><div class="l">Probe</div><div class="v" id="kpiProbe">0</div></div>
+          <div><div class="l">زیر نظر</div><div class="v" id="kpiWatch">0</div></div>
+        </div>
+      </div>
+      <div class="feed-panel">
+        <div class="feed-head">
+          <h3>سیگنال / هشدار تازه</h3>
+          <span class="tag" id="mktTag">بازار: —</span>
+        </div>
+        <div class="signal-list" id="signalFeed">
+          <div class="empty-note">در حال بارگذاری وضعیت موتور…</div>
+        </div>
+        <div class="actions-inline">
+          <button type="button" id="btnScan">اسکن اجباری</button>
+          <button type="button" id="btnRefresh">بازخوانی</button>
+          <a href="app.html">داشبورد کامل</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section chapter-light" id="story" data-rail="story">
+    <div class="split reveal">
+      <div>
+        <div class="section-label">04 — PRODUCT</div>
+        <h2 class="giant">از دادهٔ زنده<br>تا میز شما</h2>
+        <p class="section-lead" style="margin-bottom:0">سایت‌محور طراحی شده تا بعداً صفحات مارکتینگ، آموزش روش حمید و ورود محصول را روی همین اسکلت باز کند — بدون UI خاکستری ادمین.</p>
+      </div>
+      <div class="panel">
+        <p class="en en-ltr">ENGINEERED FOR EVERY SESSION.</p>
+        <p>کندل LIVE از فیوچرز عمومی، دامیننس PROXY/DEMO شفاف، ژورنال کاغذی. نسخه وب و دسکتاپ Electron روی یک موتور.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="finale" id="finale" data-rail="finale">
+    <div class="reveal">
+      <div class="section-label en en-ltr" style="margin-inline:auto">05 — START</div>
+      <h2>دقت را باز کنید</h2>
+      <p>داشبورد عملیاتی با تب‌های سیگنال، probe، نقشه ارز و ژورنال همین حالا آماده است.</p>
+      <div class="cta-row" style="justify-content:center">
+        <a class="btn-fill" href="app.html">ورود به داشبورد تریدر</a>
+        <a class="btn-ghost" href="#pulse">بازگشت به نبض زنده</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-  پروژه پول ساختن · هم‌تراز با منطق probe/confirm و دروازهٔ دامیننس اول · نسخه ۵
+<footer class="site-foot">
+  <div>پروژه پول ساختن · خروجی مدل/ایجنت · بدون تضمین سود · بدون سفارش واقعی</div>
+  <div>
+    <a href="app.html">ops dashboard</a>
+    ·
+    <span id="footMeta">v—</span>
+  </div>
 </footer>
 
 <script>
-const $ = (s) => document.querySelector(s);
-let STATE = null;
-let TAB = 'signals';
-const IS_DESKTOP = !!(window.pulDesktop?.isDesktop) || new URLSearchParams(location.search).has('desktop');
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const CIRC = 2 * Math.PI * 54;
+
 const LIVE = {
-  status: 'reconnecting', // online | reconnecting | offline
+  status: 'reconnecting',
   lastOkAt: null,
   failStreak: 0,
   pollTimer: null,
@@ -181,298 +643,190 @@ const LIVE = {
   healthyPollMs: 15000,
   healthPollMs: 5000
 };
+let STATE = null;
 
 function faNum(n){
   if(n==null||Number.isNaN(n)) return '—';
-  return Number(n).toLocaleString('fa-IR',{maximumFractionDigits:6});
+  return Number(n).toLocaleString('fa-IR',{maximumFractionDigits:4});
 }
-function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
 
-function setLiveStatus(status, detail){
+function setLive(status, detail){
   LIVE.status = status;
-  const bar = $('#liveBar');
-  bar.className = 'livebar ' + status;
+  const chip = $('#liveChip');
+  chip.className = 'live-chip ' + status;
   const labels = {
-    online: IS_DESKTOP ? 'دسکتاپ · آنلاین زنده' : 'آنلاین زنده',
-    reconnecting: 'در حال اتصال مجدد…',
-    offline: 'آفلاین — تلاش برای بازگشت'
+    online: 'آنلاین زنده',
+    reconnecting: 'در حال اتصال…',
+    offline: 'آفلاین'
   };
-  $('#liveLabel').textContent = labels[status] || status;
-  $('#liveDetail').textContent = detail ? ' · ' + detail : '';
-  const last = LIVE.lastOkAt
-    ? new Date(LIVE.lastOkAt).toLocaleTimeString('fa-IR')
-    : '—';
-  $('#liveMeta').textContent = `آخرین همگام‌سازی: ${last} · بازهٔ تازه‌سازی خودکار`;
+  $('#liveChipText').textContent = detail ? `${labels[status]||status} · ${detail}` : (labels[status]||status);
 }
 
-function modePill(modes){
+function modeLabel(modes){
   const set = new Set(modes||[]);
-  if(set.has('demo') && set.has('live')) return '<span class="pill demo">بازار: LIVE+DEMO</span>';
-  if(set.has('demo')) return '<span class="pill demo">بازار: DEMO</span>';
-  if(set.has('live')) return '<span class="pill live">بازار: LIVE</span>';
-  return '<span class="pill">بازار: —</span>';
+  if(set.has('demo') && set.has('live')) return 'LIVE+DEMO';
+  if(set.has('demo')) return 'DEMO';
+  if(set.has('live')) return 'LIVE';
+  return '—';
 }
 
-function renderPills(s){
-  const d = s.dominance || {};
-  const cls = d.mode==='demo'?'demo':(!d.ok?'blocked':'live');
-  const clock = s.engineClockOk ? '<span class="pill live">ساعت موتور: باز</span>' : '<span class="pill demo">ساعت موتور: خارج از ۰۷–۲۲</span>';
-  const connCls = LIVE.status==='online'?'live':LIVE.status==='reconnecting'?'reconnecting':'blocked';
-  const connTxt = LIVE.status==='online'?'اتصال: زنده':LIVE.status==='reconnecting'?'اتصال: در حال وصل':'اتصال: قطع';
-  $('#statusPills').innerHTML = [
-    `<span class="pill ${connCls}">${connTxt}</span>`,
-    `<span class="pill ${cls}">دامیننس: ${esc(d.label||'—')}</span>`,
-    modePill(s.marketModes),
-    clock,
-    `<span class="pill">اسکن: ${esc(s.lastScan?.at ? new Date(s.lastScan.at).toLocaleTimeString('fa-IR') : '—')}</span>`
-  ].join('');
+function paintDominance(d){
+  d = d || {};
+  const score = Number(d.domScore);
+  const ok = !!d.ok;
+  const tag = $('#domTag');
+  tag.textContent = d.label || d.mode || '—';
+  tag.className = 'tag ' + (d.mode==='demo' ? 'warn' : ok ? 'ok' : 'bad');
+  $('#domScoreVal').textContent = Number.isFinite(score) ? faNum(score) : '—';
+  const pct = Number.isFinite(score) ? Math.max(0, Math.min(1, score/10)) : 0;
+  const ring = $('#domRing');
+  ring.style.strokeDasharray = String(CIRC);
+  ring.style.strokeDashoffset = String(CIRC * (1 - pct));
+  ring.style.stroke = ok ? 'var(--ice-bright)' : (d.mode==='demo' ? 'var(--warn)' : 'var(--bad)');
+  $('#domRegime').textContent = d.regime || '—';
+  $('#domBtc').textContent = d.btcDominance!=null ? faNum(d.btcDominance)+'٪' : '—';
+  $('#domChg').textContent = d.marketCapChange24h!=null ? faNum(d.marketCapChange24h)+'٪' : '—';
+  $('#domTehran').textContent = d.tehran || '—';
 }
 
-function renderKpis(s){
-  const d = s.dominance || {};
-  const sigs = (s.signals||[]).length;
-  const probes = (s.probes||[]).length;
-  const watches = (s.watches||[]).length;
-  const paper = (s.ledger||[]).filter(r=>r.paperOnly||r.ledgerStatus!=='paper_sendable').length;
-  $('#kpis').innerHTML = `
-    <div class="kpi ${d.ok?'ok':'fail'}"><div class="l">🧭 دامیننس اول</div>
-      <div class="v" style="font-size:18px">${esc(d.ok?(d.regime||'—'):'مسدود')}</div>
-      <div class="s">${esc(d.label||'')} · امتیاز ${faNum(d.domScore)}</div></div>
-    <div class="kpi info"><div class="l">سیگنال تأیید (۹۰٪)</div><div class="v">${faNum(sigs)}</div>
-      <div class="s">هشدار probe: ${faNum(probes)} · زیر نظر: ${faNum(watches)}</div></div>
-    <div class="kpi warn"><div class="l">کاغذی / رد ارسال</div><div class="v">${faNum(paper)}</div>
-      <div class="s">لانگ‌ها از ۵ دسامبر فقط کاغذی</div></div>
-    <div class="kpi ${s.engineClockOk?'ok':'warn'}"><div class="l">وضعیت موتور</div>
-      <div class="v" style="font-size:18px">${s.lastScan?.skipped?'متوقف':'فعال'}</div>
-      <div class="s">${esc(s.lastScan?.reason||s.lastScan?.at||'—')}</div></div>`;
-}
-
-function paramHtml(params){
-  if(!params?.length) return '';
-  return params.map(p=>{
-    const cls = p.value===true?'ok':p.value===false?'no':'na';
-    const mark = p.value===true?'✓':p.value===false?'✗':'·';
-    return `<span class="param ${cls}" title="${esc(p.id)}">${mark} ${esc(p.fa||p.id)}</span>`;
+function paintFeed(s){
+  const items = [
+    ...(s.signals||[]).map(x=>({...x, _kind:'signal'})),
+    ...(s.probes||[]).map(x=>({...x, _kind:'probe'}))
+  ].slice(0,6);
+  $('#kpiSig').textContent = faNum((s.signals||[]).length);
+  $('#kpiProbe').textContent = faNum((s.probes||[]).length);
+  $('#kpiWatch').textContent = faNum((s.watches||[]).length);
+  $('#mktTag').textContent = 'بازار: ' + modeLabel(s.marketModes);
+  const box = $('#signalFeed');
+  if(!items.length){
+    box.innerHTML = `<div class="empty-note">سیگنال/هشدار فعالی نیست. اسکن را بزنید یا داشبورد کامل را باز کنید تا نقشه نواحی را ببینید.</div>`;
+    return;
+  }
+  box.innerHTML = items.map(r=>{
+    const side = (r.side||'').toLowerCase();
+    return `<article class="signal-item">
+      <div class="sym">${esc(r.symbol)} <span class="side ${side}">${esc(r.side||'')}</span></div>
+      <div class="mute">${esc(r._kind==='probe'?'PROBE':'CONFIRM')}</div>
+      <div class="meta">${esc(r.labelFa||r.kind||'')} · ورود ${faNum(r.entry||r.probeEntry)} · ${r.paperOnly?'کاغذی':'مدل'}</div>
+    </article>`;
   }).join('');
-}
-
-function card(rec, {approve=false}={}){
-  const side = rec.side==='LONG'?'long':'short';
-  const kindCls = rec.kind==='probe'?'probe':side;
-  return `<article class="card ${kindCls}">
-    <div class="row">
-      <div class="sym">${esc(rec.symbol)} <span class="badge ${side}">${esc(rec.side)}</span>
-        <span class="badge ${rec.paperOnly?'paper':'live'}">${rec.paperOnly?'کاغذی':'قابل‌ارسال مدل'}</span>
-      </div>
-      <div class="muted">${esc(rec.labelFa||rec.kind)} · ${esc(rec.zoneKind||'')} / ${esc(rec.zoneState||'')}</div>
-    </div>
-    <div class="grid3">
-      <div>ورود<b>${faNum(rec.entry)}</b></div>
-      <div>حد ضرر<b style="color:var(--rd)">${faNum(rec.stop)}</b></div>
-      <div>${rec.t1!=null?'هدف ۱':'پیش‌امتیاز'}<b style="color:var(--gr)">${rec.t1!=null?faNum(rec.t1):faNum(rec.preScore)+'/۱۰'}</b></div>
-    </div>
-    ${rec.t2!=null?`<div class="muted">T2: ${faNum(rec.t2)} · RR: ${faNum(rec.rr)} · ledger: ${esc(rec.ledgerStatus||'—')}</div>`:
-      `<div class="muted">ledger: ${esc(rec.ledgerStatus||'—')} · ${(rec.skipReasons||[]).map(esc).join('؛ ')||'—'}</div>`}
-    <div style="margin-top:6px">${paramHtml(rec.params)}</div>
-    <div class="muted" style="margin-top:6px">${esc(rec.modelDisclaimer||'')}</div>
-    ${approve?`<button class="btn" data-approve="${esc(rec.id)}">تأیید و ذخیره در ژورنال کاغذی</button>`:''}
-  </article>`;
-}
-
-function renderSignals(s){
-  const list = s.signals||[];
-  $('#view-signals').innerHTML = list.length
-    ? list.map(r=>card(r,{approve:true})).join('')
-    : `<div class="note">سیگنال تأیید‌شده‌ای نیست. لمس ناحیه + فتیلهٔ رد + حد نصاب ۶/۱۰ و هم‌خوانی دامیننس لازم است.</div>`;
-}
-function renderProbes(s){
-  const list = s.probes||[];
-  $('#view-probes').innerHTML = list.length
-    ? list.map(r=>card(r,{approve:true})).join('')
-    : `<div class="note">هشدار probe نیست (پیش‌امتیاز ≥۷ و ناحیه ob15/ob1h/brk + دامیننس هم‌جهت).</div>`;
-}
-function renderWatches(s){
-  const list = s.watches||[];
-  $('#view-watches').innerHTML = list.length
-    ? list.map(w=>`<article class="card probe">
-        <div class="row"><div class="sym">${esc(w.symbol)} <span class="badge ${w.side==='LONG'?'long':'short'}">${esc(w.side)}</span></div>
-          <div class="muted">${esc(w.zoneKind)} / ${esc(w.zoneState)} · پیش‌امتیاز ${faNum(w.preScore)}/۱۰</div></div>
-        <div class="grid3">
-          <div>لبه / ورود آزمایشی<b>${faNum(w.probeEntry)}</b></div>
-          <div>استاپ ~۳٪<b style="color:var(--rd)">${faNum(w.probeStop)}</b></div>
-          <div>قیمت الان<b>${faNum(w.price)}</b></div>
-        </div>
-        <div style="margin-top:6px">${paramHtml(w.params)}</div>
-        <div class="muted">${esc(w.modelDisclaimer||'')}</div>
-      </article>`).join('')
-    : `<div class="note">الان هیچ ارزی روی لبهٔ ناحیه نیست. تب «نقشه ارزها» نواحی فعال را نشان می‌دهد.</div>`;
-}
-function renderDom(s){
-  const d = s.dominance||{};
-  $('#view-dominance').innerHTML = `
-    <div class="card">
-      <div class="row"><b>وضعیت دروازه</b><span class="badge ${d.mode==='demo'?'paper':'live'}">${esc(d.label||d.mode||'—')}</span></div>
-      <p class="muted">رژیم: <b>${esc(d.regime)}</b> · امتیاز: <b>${faNum(d.domScore)}</b></p>
-      <p class="muted">BTC.D پروکسی: ${faNum(d.btcDominance)}٪ · تغییر مارکت ۲۴س: ${faNum(d.marketCapChange24h)}٪</p>
-      <ul class="muted">${(d.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
-      <p class="muted">تهران: ${esc(d.tehran||'—')} · به‌روزرسانی: ${esc(d.refreshedAt||'—')}</p>
-    </div>`;
-}
-function renderWatch(s){
-  const rows = (s.analyses||[]).filter(a=>a.ok).map(a=>`
-    <tr>
-      <td>${esc(a.symbol)}</td>
-      <td>${faNum(a.price)}</td>
-      <td>${faNum(a.chpos)}</td>
-      <td>${faNum(a.zones?.length)} ناحیه</td>
-      <td>${esc(a.market?.m15?.mode||'—')} / ${esc(a.market?.m15?.source||'')}</td>
-    </tr>`).join('');
-  $('#view-watch').innerHTML = `
-    <div class="card" style="border-right-color:var(--bl)">
-      <table><thead><tr><th>نماد</th><th>قیمت</th><th>جایگاه کانال</th><th>نقشه</th><th>داده</th></tr></thead>
-      <tbody>${rows||'<tr><td colspan="5">هنوز تحلیلی نیست</td></tr>'}</tbody></table>
-    </div>`;
-}
-function renderJournal(s){
-  const j = s.journal||[];
-  $('#view-journal').innerHTML = j.length
-    ? j.map(r=>card(r)).join('')
-    : `<div class="note">ژورنال خالی است. سیگنال را دستی تأیید کنید — فقط کاغذی ذخیره می‌شود.</div>`;
-}
-
-function showTab(tab){
-  TAB = tab;
-  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
-  ['signals','probes','watches','dominance','watch','journal'].forEach(id=>{
-    $(`#view-${id}`).classList.toggle('hidden', id!==tab);
-  });
 }
 
 function paint(){
   if(!STATE) return;
-  renderPills(STATE);
-  renderKpis(STATE);
-  renderSignals(STATE);
-  renderProbes(STATE);
-  renderWatches(STATE);
-  renderDom(STATE);
-  renderWatch(STATE);
-  renderJournal(STATE);
-  showTab(TAB);
+  paintDominance(STATE.dominance);
+  paintFeed(STATE);
 }
 
-function clearPollTimers(){
-  if(LIVE.pollTimer){ clearTimeout(LIVE.pollTimer); LIVE.pollTimer = null; }
-  if(LIVE.healthTimer){ clearTimeout(LIVE.healthTimer); LIVE.healthTimer = null; }
-}
-
-function scheduleStatePoll(ms){
+function scheduleState(ms){
   if(LIVE.pollTimer) clearTimeout(LIVE.pollTimer);
-  LIVE.pollTimer = setTimeout(() => { loadState().catch(()=>{}); }, ms);
+  LIVE.pollTimer = setTimeout(()=>loadState().catch(()=>{}), ms);
 }
-
-function scheduleHealthPoll(ms){
+function scheduleHealth(ms){
   if(LIVE.healthTimer) clearTimeout(LIVE.healthTimer);
-  LIVE.healthTimer = setTimeout(() => { pingHealth().catch(()=>{}); }, ms);
+  LIVE.healthTimer = setTimeout(()=>pingHealth().catch(()=>{}), ms);
 }
 
 async function pingHealth(){
   try{
-    const r = await fetch('/api/health', { cache: 'no-store' });
-    if(!r.ok) throw new Error('health '+r.status);
+    const r = await fetch('/api/health',{cache:'no-store'});
+    if(!r.ok) throw new Error('health');
     const h = await r.json();
     LIVE.failStreak = 0;
     LIVE.backoffMs = 2000;
     LIVE.lastOkAt = Date.now();
-    const up = h.uptimeSec != null ? `آپتایم ${faNum(h.uptimeSec)}ث` : '';
-    setLiveStatus('online', up);
-    if(STATE) renderPills(STATE);
-    scheduleHealthPoll(LIVE.healthPollMs);
-  } catch (e){
+    setLive('online', h.version ? `v${h.version}` : '');
+    if(h.version) $('#footMeta').textContent = 'engine ' + h.version;
+    scheduleHealth(LIVE.healthPollMs);
+  }catch{
     LIVE.failStreak += 1;
-    const status = LIVE.failStreak >= 3 ? 'offline' : 'reconnecting';
-    setLiveStatus(status, `تلاش ${faNum(LIVE.failStreak)}`);
-    if(STATE) renderPills(STATE);
-    LIVE.backoffMs = Math.min(30000, LIVE.backoffMs * 1.6);
-    scheduleHealthPoll(LIVE.backoffMs);
-    scheduleStatePoll(LIVE.backoffMs);
+    setLive(LIVE.failStreak>=3?'offline':'reconnecting', `تلاش ${faNum(LIVE.failStreak)}`);
+    LIVE.backoffMs = Math.min(30000, LIVE.backoffMs*1.6);
+    scheduleHealth(LIVE.backoffMs);
   }
 }
 
 async function loadState(){
   try{
-    const r = await fetch('/api/state', { cache: 'no-store' });
-    if(!r.ok) throw new Error('state '+r.status);
+    const r = await fetch('/api/state',{cache:'no-store'});
+    if(!r.ok) throw new Error('state');
     STATE = await r.json();
     LIVE.failStreak = 0;
     LIVE.backoffMs = 2000;
     LIVE.lastOkAt = Date.now();
-    if(LIVE.status !== 'online') setLiveStatus('online', 'همگام');
+    if(LIVE.status!=='online') setLive('online','همگام');
     paint();
-    scheduleStatePoll(LIVE.healthyPollMs);
-  } catch (e){
+    scheduleState(LIVE.healthyPollMs);
+  }catch{
     LIVE.failStreak += 1;
-    const status = LIVE.failStreak >= 3 ? 'offline' : 'reconnecting';
-    setLiveStatus(status, 'قطع موقت شبکه/سرور');
-    if(STATE) renderPills(STATE);
-    LIVE.backoffMs = Math.min(30000, Math.max(LIVE.backoffMs, 2000) * 1.5);
-    scheduleStatePoll(LIVE.backoffMs);
+    setLive(LIVE.failStreak>=3?'offline':'reconnecting','قطع موقت');
+    LIVE.backoffMs = Math.min(30000, Math.max(LIVE.backoffMs,2000)*1.5);
+    scheduleState(LIVE.backoffMs);
   }
 }
 
 async function runScan(){
-  $('#btnScan').disabled = true;
+  const btn = $('#btnScan');
+  btn.disabled = true;
   try{
-    const r = await fetch('/api/scan?force=1', { cache: 'no-store' });
-    if(!r.ok) throw new Error('scan failed');
+    const r = await fetch('/api/scan?force=1',{cache:'no-store'});
+    if(!r.ok) throw new Error('scan');
     STATE = await r.json();
     LIVE.lastOkAt = Date.now();
-    setLiveStatus('online', 'اسکن تازه');
+    setLive('online','اسکن تازه');
     paint();
-  } catch (e){
-    setLiveStatus('reconnecting', 'اسکن ناموفق — تلاش دوباره');
-    scheduleStatePoll(2000);
-  } finally {
-    $('#btnScan').disabled = false;
+  }catch{
+    setLive('reconnecting','اسکن ناموفق');
+    scheduleState(2000);
+  }finally{
+    btn.disabled = false;
   }
 }
 
-document.querySelectorAll('nav.tabs button').forEach(b=>{
-  b.addEventListener('click',()=>showTab(b.dataset.tab));
+/* nav + motion */
+const topnav = $('#topnav');
+window.addEventListener('scroll', ()=>{
+  topnav.classList.toggle('scrolled', window.scrollY > 24);
+},{passive:true});
+
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:.18});
+$$('.reveal').forEach(el=>io.observe(el));
+
+const railLinks = $$('.rail a');
+const sections = $$('[data-rail]');
+const secIo = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const id = e.target.getAttribute('data-rail');
+    railLinks.forEach(a=>a.classList.toggle('active', a.dataset.sec===id));
+  });
+},{threshold:.45});
+sections.forEach(s=>secIo.observe(s));
+
+$$('.pillar[data-jump]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const href = btn.getAttribute('data-jump');
+    if(href.startsWith('#')) location.hash = href;
+    else location.href = href;
+  });
 });
+
 $('#btnScan').addEventListener('click', runScan);
-$('#btnRefresh').addEventListener('click', () => loadState());
-document.body.addEventListener('click', async (e)=>{
-  const id = e.target?.dataset?.approve;
-  if(!id) return;
-  e.target.disabled = true;
-  try{
-    await fetch('/api/approve-signal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
-    await loadState();
-    showTab('journal');
-  } catch {
-    setLiveStatus('reconnecting', 'ذخیره ژورنال ناموفق');
-  }
+$('#btnRefresh').addEventListener('click', ()=>loadState());
+
+window.addEventListener('online', ()=>{ setLive('reconnecting','شبکه برگشت'); LIVE.backoffMs=1500; pingHealth(); loadState(); });
+window.addEventListener('offline', ()=> setLive('offline','بدون اینترنت'));
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='visible'){ pingHealth(); loadState(); }
 });
 
-window.addEventListener('online', () => {
-  setLiveStatus('reconnecting', 'شبکه برگشت');
-  LIVE.backoffMs = 1500;
-  pingHealth();
-  loadState();
-});
-window.addEventListener('offline', () => {
-  setLiveStatus('offline', 'بدون اینترنت');
-});
-document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState === 'visible'){
-    setLiveStatus(LIVE.status === 'online' ? 'online' : 'reconnecting', 'ازسرگیری');
-    pingHealth();
-    loadState();
-  }
-});
-
-setLiveStatus('reconnecting', IS_DESKTOP ? 'پنجره دسکتاپ' : 'مرورگر');
+setLive('reconnecting','مرورگر');
 pingHealth();
 loadState().then(()=>{
   if(!(STATE?.analyses||[]).length) runScan();

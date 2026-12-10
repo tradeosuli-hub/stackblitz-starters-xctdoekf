@@ -1,8 +1,8 @@
 {
   "name": "pul-sakhtan-trader",
   "private": true,
-  "version": "5.1.0",
-  "description": "پول ساختن — داشبورد تریدر روش حمید (وب + دسکتاپ Electron)",
+  "version": "5.2.0",
+  "description": "پول ساختن — سایت/داشبورد تریدر روش حمید (وب + دسکتاپ Electron)",
   "type": "module",
   "main": "desktop/main.cjs",
   "scripts": {
