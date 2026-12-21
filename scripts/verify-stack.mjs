@@ -105,6 +105,7 @@ try {
   fail('exception', e.message);
 } finally {
   clearInterval(server._scanTimer);
+  if (typeof server._stopAgents === 'function') server._stopAgents();
   await new Promise((r) => server.close(r));
 }
 

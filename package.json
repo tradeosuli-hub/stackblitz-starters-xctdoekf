@@ -1,7 +1,7 @@
 {
   "name": "pul-sakhtan-trader",
   "private": true,
-  "version": "5.2.0",
+  "version": "5.3.0",
   "description": "پول ساختن — سایت/داشبورد تریدر روش حمید (وب + دسکتاپ Electron)",
   "type": "module",
   "main": "desktop/main.cjs",
@@ -15,8 +15,9 @@
     "desktop:build:win": "electron-builder --win nsis --publish never",
     "desktop:build:mac": "electron-builder --mac dmg --publish never",
     "backtest": "node scripts/run-backtest.mjs",
-    "verify": "node scripts/verify-stack.mjs",
-    "test:pipeline": "node scripts/verify-stack.mjs && node scripts/run-backtest.mjs"
+    "verify": "node scripts/verify-stack.mjs && node scripts/verify-agents.mjs",
+    "verify:agents": "node scripts/verify-agents.mjs",
+    "test:pipeline": "node scripts/verify-stack.mjs && node scripts/verify-agents.mjs && node scripts/run-backtest.mjs"
   },
   "dependencies": {
     "axios": "^1.6.2",

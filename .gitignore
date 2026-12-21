@@ -6,3 +6,4 @@ dist
 out
 release
 backtest-results.json
+agent-hub-cache.json

@@ -139,6 +139,7 @@ footer{padding:16px 14px 28px;color:var(--dim);font-size:11.5px;text-align:cente
   <button data-tab="probes">هشدارها</button>
   <button data-tab="watches">زیر نظر</button>
   <button data-tab="dominance">دامیننس</button>
+  <button data-tab="agents">ایجنت‌ها</button>
   <button data-tab="watch">نقشه ارزها</button>
   <button data-tab="journal">ژورنال</button>
 </nav>
@@ -147,7 +148,7 @@ footer{padding:16px 14px 28px;color:var(--dim);font-size:11.5px;text-align:cente
   <div class="note" id="disclaimer">
     خروجی‌ها <b>مدل/ایجنت</b> هستند، نه توصیهٔ مالی و نه تضمین سود.
     کندل‌ها در صورت دسترسی <b>LIVE</b> از API عمومی صرافی؛ دامیننس اغلب <b>LIVE PROXY</b> یا <b>DEMO</b>.
-    هیچ سفارشی ثبت نمی‌شود.
+    ایجنت‌های خبر/پول بزرگ فقط زمینه‌اند. CRYPTOCAP بدون فید خصوصی <b>BLOCKED</b> است. هیچ سفارشی ثبت نمی‌شود.
   </div>
   <div class="actions">
     <button class="btn" id="btnScan">اسکن دوباره (اجباری)</button>
@@ -158,6 +159,7 @@ footer{padding:16px 14px 28px;color:var(--dim);font-size:11.5px;text-align:cente
   <section id="view-probes" class="hidden"></section>
   <section id="view-watches" class="hidden"></section>
   <section id="view-dominance" class="hidden"></section>
+  <section id="view-agents" class="hidden"></section>
   <section id="view-watch" class="hidden"></section>
   <section id="view-journal" class="hidden"></section>
 </main>
@@ -169,6 +171,7 @@ footer{padding:16px 14px 28px;color:var(--dim);font-size:11.5px;text-align:cente
 <script>
 const $ = (s) => document.querySelector(s);
 let STATE = null;
+let AGENTS = null;
 let TAB = 'signals';
 const IS_DESKTOP = !!(window.pulDesktop?.isDesktop) || new URLSearchParams(location.search).has('desktop');
 const LIVE = {
@@ -313,9 +316,53 @@ function renderDom(s){
     <div class="card">
       <div class="row"><b>وضعیت دروازه</b><span class="badge ${d.mode==='demo'?'paper':'live'}">${esc(d.label||d.mode||'—')}</span></div>
       <p class="muted">رژیم: <b>${esc(d.regime)}</b> · امتیاز: <b>${faNum(d.domScore)}</b></p>
-      <p class="muted">BTC.D پروکسی: ${faNum(d.btcDominance)}٪ · تغییر مارکت ۲۴س: ${faNum(d.marketCapChange24h)}٪</p>
+      <p class="muted">USDT.D پروکسی: ${faNum(d.usdtDominance)}٪ · USDC.D: ${faNum(d.usdcDominance)}٪ · BTC.D: ${faNum(d.btcDominance)}٪ · ETH.D: ${faNum(d.ethDominance)}٪</p>
+      <p class="muted">تغییر مارکت ۲۴س: ${faNum(d.marketCapChange24h)}٪ · نقاط سری: ${faNum(d.seriesPoints)}</p>
       <ul class="muted">${(d.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
       <p class="muted">تهران: ${esc(d.tehran||'—')} · به‌روزرسانی: ${esc(d.refreshedAt||'—')}</p>
+    </div>`;
+}
+function renderAgents(){
+  const hub = AGENTS || {};
+  const agents = Object.values(hub.agents||{});
+  const sources = hub.sources?.sources || [];
+  const news = (hub.context?.news?.items||[]).slice(0,6);
+  const macro = hub.context?.macro || {};
+  const agentRows = agents.map(a=>`
+    <tr>
+      <td>${esc(a.id)}</td>
+      <td>${esc(a.group)}</td>
+      <td>${a.ok?'سالم':'قطع/ضعیف'}</td>
+      <td>${a.contextOnly?'فقط زمینه':'دروازه/داده'}</td>
+      <td>${faNum(a.ms)}ms</td>
+      <td class="muted">${esc(a.error||'—')}</td>
+    </tr>`).join('');
+  const srcRows = sources.map(s=>`
+    <tr>
+      <td>${esc(s.id)}</td>
+      <td><span class="badge ${s.mode==='demo'||s.mode==='blocked'?'paper':'live'}">${esc(s.label||s.mode)}</span></td>
+      <td>${s.ok?'بله':'خیر'}${s.stale?' · کهنه':''}</td>
+      <td class="muted">${esc(s.detail||s.lastError||'—')}</td>
+    </tr>`).join('');
+  $('#view-agents').innerHTML = `
+    <div class="card" style="border-right-color:var(--bl)">
+      <div class="row"><b>فضای امن ایجنت‌ها</b><span class="badge live">فقط تحلیل</span></div>
+      <p class="muted">هر ایجنت با timeout جدا اجرا می‌شود. کلید فقط از env خوانده می‌شود و در پاسخ API نیست. سفارش زنده وجود ندارد.</p>
+      <p class="muted">آخرین اجرا: ${esc(hub.lastRunAt||'—')} · DXY: ${faNum(macro.dxy)} · ترس/طمع: ${faNum(macro.fearGreed?.value)} ${esc(macro.fearGreed?.classification||'')}</p>
+    </div>
+    <div class="card">
+      <b>وضعیت ایجنت‌ها</b>
+      <table><thead><tr><th>ایجنت</th><th>گروه</th><th>سلامت</th><th>نقش</th><th>زمان</th><th>خطا</th></tr></thead>
+      <tbody>${agentRows||'<tr><td colspan="6">هنوز اجرایی نشده</td></tr>'}</tbody></table>
+    </div>
+    <div class="card">
+      <b>کیفیت منبع داده</b>
+      <table><thead><tr><th>منبع</th><th>برچسب</th><th>سالم</th><th>جزئیات</th></tr></thead>
+      <tbody>${srcRows||'<tr><td colspan="4">منبعی ثبت نشده</td></tr>'}</tbody></table>
+    </div>
+    <div class="card">
+      <b>خبرهای عمومی (زمینه)</b>
+      ${news.length?`<ul class="muted">${news.map(n=>`<li>${esc(n.source)} · ${esc(n.title)}</li>`).join('')}</ul>`:'<p class="muted">خبر زنده‌ای نیست.</p>'}
     </div>`;
 }
 function renderWatch(s){
@@ -343,7 +390,7 @@ function renderJournal(s){
 function showTab(tab){
   TAB = tab;
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
-  ['signals','probes','watches','dominance','watch','journal'].forEach(id=>{
+  ['signals','probes','watches','dominance','agents','watch','journal'].forEach(id=>{
     $(`#view-${id}`).classList.toggle('hidden', id!==tab);
   });
 }
@@ -356,6 +403,7 @@ function paint(){
   renderProbes(STATE);
   renderWatches(STATE);
   renderDom(STATE);
+  renderAgents();
   renderWatch(STATE);
   renderJournal(STATE);
   showTab(TAB);
@@ -404,6 +452,10 @@ async function loadState(){
     const r = await fetch('/api/state', { cache: 'no-store' });
     if(!r.ok) throw new Error('state '+r.status);
     STATE = await r.json();
+    try{
+      const ar = await fetch('/api/agents', { cache: 'no-store' });
+      if(ar.ok) AGENTS = await ar.json();
+    }catch{ /* agents panel stays last-good */ }
     LIVE.failStreak = 0;
     LIVE.backoffMs = 2000;
     LIVE.lastOkAt = Date.now();
