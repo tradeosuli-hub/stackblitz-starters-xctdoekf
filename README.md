@@ -7,3 +7,5 @@ The original hosted site and the original repository https://github.com/Auraliam
 The copied files are the published terminal UI, the chart library it loads, the published snapshot, and the published paper-history pages. The panel is display-only. Live order execution is off.
 
 Serve this folder with a static server so `terminal/index.html` can load `../lightweight-charts.js` and `terminal/data/snapshot.json`.
+
+The `method/` folder on `cursor/panel-method-strengthen` is a paper analysis cycle and backtest. It does not change the copied panel files, place orders, or send Telegram messages.

@@ -1,0 +1,102 @@
+{
+  "live_execution": false,
+  "telegram_sent": false,
+  "started_at": 1798839584360,
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT"
+  ],
+  "dominance": {
+    "ok": true,
+    "regime": "BEARISH",
+    "usdt_d": 9.434796754626383,
+    "btc_d": 53.90234384475752,
+    "proxy_usdt_d": 10.504072130875906,
+    "proxy_btc_d": 60.04134777454242,
+    "usdt_1h_change": 0.1701,
+    "usdt_4h_change": 0.1804,
+    "btc_1h_change": -0.2766,
+    "bars_1h": 2160,
+    "age_min": 1.4,
+    "source": "CoinGecko global for the live print; regime from CoinGecko market-cap basket",
+    "label": "LIVE PROXY print; PROXY regime series",
+    "note": "Not TradingView CRYPTOCAP. Global percent and basket percent are not mixed.",
+    "feeds_rest": true
+  },
+  "blocked": null,
+  "shown": [],
+  "open": [],
+  "quality_fail": [],
+  "reads": [
+    {
+      "symbol": "BTCUSDT",
+      "trend_4h": "up",
+      "blocked": "no valid setup",
+      "veto": null,
+      "setup_waiting": null,
+      "setup_dir": null
+    },
+    {
+      "symbol": "ETHUSDT",
+      "trend_4h": "up",
+      "blocked": null,
+      "veto": null,
+      "setup_waiting": true,
+      "setup_dir": "LONG"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "trend_4h": "up",
+      "blocked": "no valid setup",
+      "veto": null,
+      "setup_waiting": null,
+      "setup_dir": null
+    },
+    {
+      "symbol": "XRPUSDT",
+      "trend_4h": "range",
+      "blocked": "4H range",
+      "veto": null,
+      "setup_waiting": null,
+      "setup_dir": null
+    },
+    {
+      "symbol": "BNBUSDT",
+      "trend_4h": "up",
+      "blocked": "no valid setup",
+      "veto": null,
+      "setup_waiting": null,
+      "setup_dir": null
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "trend_4h": "up",
+      "blocked": "no valid setup",
+      "veto": null,
+      "setup_waiting": null,
+      "setup_dir": null
+    },
+    {
+      "symbol": "ADAUSDT",
+      "trend_4h": "up",
+      "blocked": "no valid setup",
+      "veto": null,
+      "setup_waiting": null,
+      "setup_dir": null
+    },
+    {
+      "symbol": "LINKUSDT",
+      "trend_4h": "down",
+      "blocked": "no valid setup",
+      "veto": null,
+      "setup_waiting": null,
+      "setup_dir": null
+    }
+  ]
+}
