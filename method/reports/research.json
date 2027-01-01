@@ -1,0 +1,1479 @@
+{
+  "live_execution": false,
+  "bar": "at least 30 settled trades, mean net R > 0, sum net R > 0, after 0.18 percent round-trip fee",
+  "split": {
+    "rule": "first 60 percent of candidate time is in-sample; last 40 percent is out-of-sample",
+    "split_ms": 1796898420000,
+    "start_ms": 1794024000000,
+    "end_ms": 1798814700000
+  },
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT",
+    "AVAXUSDT",
+    "DOTUSDT",
+    "LTCUSDT",
+    "BCHUSDT",
+    "TRXUSDT",
+    "NEARUSDT",
+    "UNIUSDT",
+    "FILUSDT",
+    "APTUSDT",
+    "SUIUSDT",
+    "INJUSDT",
+    "OPUSDT",
+    "ARBUSDT",
+    "ETCUSDT",
+    "WLDUSDT",
+    "POLUSDT"
+  ],
+  "kline_sources": {
+    "BTCUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 18 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 137 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ETHUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 26 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 171 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "SOLUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 13 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 140 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "XRPUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 22 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 158 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "BNBUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 44 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 353 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "DOGEUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 41 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 253 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ADAUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 18 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 157 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "LINKUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 53 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 370 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "AVAXUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 42 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 364 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "DOTUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 43 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 412 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "LTCUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 37 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 282 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "BCHUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 48 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 449 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "TRXUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 45 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 282 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "NEARUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 23 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 164 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ATOMUSDT": {
+      "error": "invalid OHLC ATOMUSDT 1h at 1795446000000",
+      "skipped": true
+    },
+    "UNIUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 30 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 332 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "FILUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 34 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 328 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "APTUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 53 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 403 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "SUIUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 35 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 289 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "INJUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 30 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 303 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "OPUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 49 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 389 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ARBUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 45 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 339 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ETCUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 55 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 505 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "WLDUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 37 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 241 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "POLUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 73 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 513 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    }
+  },
+  "paper_diagnosis": {
+    "n": 397,
+    "mean_gross_r": 0.07984206549118388,
+    "max_gross_r": 1.5006,
+    "count_gross_r_ge_3": 0,
+    "mean_planned_tp1_r": 1.497494288673482,
+    "max_planned_tp1_r": 1.5882352941176412,
+    "mean_net_r_after_fee": -0.07722016863719433,
+    "sum_net_r_after_fee": -30.65640694896615,
+    "outcomes": {
+      "target": {
+        "n": 64,
+        "mean_r": 1.497396875,
+        "max_r": 1.5006,
+        "min_r": 1.3333
+      },
+      "trail": {
+        "n": 208,
+        "mean_r": 0.2728168269230769,
+        "max_r": 1.5,
+        "min_r": 0.0046
+      },
+      "stop": {
+        "n": 122,
+        "mean_r": -1.0,
+        "max_r": -1.0,
+        "min_r": -1.0
+      },
+      "timeout": {
+        "n": 3,
+        "mean_r": 0.37266666666666665,
+        "max_r": 0.6595,
+        "min_r": -0.041
+      }
+    },
+    "berlin_hours_n_ge_10_mean_negative": {
+      "3": {
+        "n": 16,
+        "mean_gross_r": -0.10145625
+      },
+      "15": {
+        "n": 27,
+        "mean_gross_r": -0.32038518518518516
+      },
+      "10": {
+        "n": 18,
+        "mean_gross_r": -0.24638333333333332
+      },
+      "0": {
+        "n": 23,
+        "mean_gross_r": -0.05289565217391305
+      },
+      "20": {
+        "n": 15,
+        "mean_gross_r": -0.18285333333333334
+      },
+      "2": {
+        "n": 10,
+        "mean_gross_r": -0.06798
+      },
+      "12": {
+        "n": 15,
+        "mean_gross_r": -0.23239333333333334
+      }
+    },
+    "why_cap": "Unique settled Hamid targets cluster at planned TP1, whose mean reward/risk is about 1.50. Trail exits are smaller positive R. No unique settled Hamid row reached 3R.",
+    "why_fee": "Published Hamid R matches gross target geometry. Subtracting 0.18 percent round-trip fee turns the copied book mean negative."
+  },
+  "liquidation_history": "OKX public liquidation orders covered only minutes, not the backtest window. No liquidation filter was applied.",
+  "oi_history": "OKX daily open-interest history. A daily point is used only after that day has closed.",
+  "funding_history": "OKX public funding-rate history, last print at or before the decision.",
+  "dominance": "PROXY basket series, not CRYPTOCAP",
+  "candidates": 2442,
+  "variants": [
+    {
+      "name": "tp1_baseline",
+      "why": "Second-pullback setups, full exit at 1.5R.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5
+      },
+      "in_sample": {
+        "shown": 67,
+        "no_fill": 44,
+        "settled": 23,
+        "win_rate": 0.34782608695652173,
+        "mean_net_r": -0.314033902635907,
+        "mean_gross_r": -0.13043478260869565,
+        "sum_net_r": -7.222779760625861,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 15,
+          "target": 8
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 44,
+        "no_fill": 27,
+        "settled": 17,
+        "win_rate": 0.35294117647058826,
+        "mean_net_r": -0.33400940344482644,
+        "mean_gross_r": -0.11764705882352941,
+        "sum_net_r": -5.67815985856205,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 11,
+          "target": 6
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 111,
+        "no_fill": 71,
+        "settled": 40,
+        "win_rate": 0.35,
+        "mean_net_r": -0.32252349047969775,
+        "mean_gross_r": -0.125,
+        "sum_net_r": -12.90093961918791,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 26,
+          "target": 14
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "tp1_dom_btc",
+      "why": "Dominance and BTC 4H must agree.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5,
+        "dominance_agree": true,
+        "btc_agree": true
+      },
+      "in_sample": {
+        "shown": 49,
+        "no_fill": 32,
+        "settled": 17,
+        "win_rate": 0.4117647058823529,
+        "mean_net_r": -0.15500399837325213,
+        "mean_gross_r": 0.029411764705882353,
+        "sum_net_r": -2.6350679723452863,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 10,
+          "target": 7
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 25,
+        "no_fill": 12,
+        "settled": 13,
+        "win_rate": 0.38461538461538464,
+        "mean_net_r": -0.26395672558627675,
+        "mean_gross_r": -0.038461538461538464,
+        "sum_net_r": -3.431437432621598,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 8,
+          "target": 5
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 74,
+        "no_fill": 44,
+        "settled": 30,
+        "win_rate": 0.4,
+        "mean_net_r": -0.20221684683222949,
+        "mean_gross_r": 0.0,
+        "sum_net_r": -6.066505404966884,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 18,
+          "target": 12
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "tp1_dom_btc_h1",
+      "why": "Also require 1H trend confirmation.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5,
+        "dominance_agree": true,
+        "btc_agree": true,
+        "h1_agree": true
+      },
+      "in_sample": {
+        "shown": 20,
+        "no_fill": 12,
+        "settled": 8,
+        "win_rate": 0.625,
+        "mean_net_r": 0.3805866396320964,
+        "mean_gross_r": 0.5625,
+        "sum_net_r": 3.044693117056771,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 3,
+          "target": 5
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 5,
+        "no_fill": 3,
+        "settled": 2,
+        "win_rate": 0.0,
+        "mean_net_r": -1.2387720724471072,
+        "mean_gross_r": -1.0,
+        "sum_net_r": -2.4775441448942144,
+        "max_gross_r": -1.0,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 2
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 25,
+        "no_fill": 15,
+        "settled": 10,
+        "win_rate": 0.5,
+        "mean_net_r": 0.05671489721625569,
+        "mean_gross_r": 0.25,
+        "sum_net_r": 0.5671489721625569,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 5,
+          "target": 5
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "tp1_dom_btc_stop_2_5",
+      "why": "Skip stops wider than 2.5 percent.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5,
+        "dominance_agree": true,
+        "btc_agree": true,
+        "max_stop_pct": 2.5
+      },
+      "in_sample": {
+        "shown": 49,
+        "no_fill": 32,
+        "settled": 17,
+        "win_rate": 0.4117647058823529,
+        "mean_net_r": -0.15500399837325213,
+        "mean_gross_r": 0.029411764705882353,
+        "sum_net_r": -2.6350679723452863,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 10,
+          "target": 7
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 25,
+        "no_fill": 12,
+        "settled": 13,
+        "win_rate": 0.38461538461538464,
+        "mean_net_r": -0.26395672558627675,
+        "mean_gross_r": -0.038461538461538464,
+        "sum_net_r": -3.431437432621598,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 8,
+          "target": 5
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 74,
+        "no_fill": 44,
+        "settled": 30,
+        "win_rate": 0.4,
+        "mean_net_r": -0.20221684683222949,
+        "mean_gross_r": 0.0,
+        "sum_net_r": -6.066505404966884,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 18,
+          "target": 12
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "tp1_dom_btc_stop_1_37",
+      "why": "Stop cap at the copied Hamid median stop of 1.37 percent.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5,
+        "dominance_agree": true,
+        "btc_agree": true,
+        "max_stop_pct": 1.37
+      },
+      "in_sample": {
+        "shown": 36,
+        "no_fill": 23,
+        "settled": 13,
+        "win_rate": 0.5384615384615384,
+        "mean_net_r": 0.13615362747336288,
+        "mean_gross_r": 0.34615384615384615,
+        "sum_net_r": 1.7699971571537174,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 6,
+          "target": 7
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 22,
+        "no_fill": 9,
+        "settled": 13,
+        "win_rate": 0.38461538461538464,
+        "mean_net_r": -0.26395672558627675,
+        "mean_gross_r": -0.038461538461538464,
+        "sum_net_r": -3.431437432621598,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 8,
+          "target": 5
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 58,
+        "no_fill": 32,
+        "settled": 26,
+        "win_rate": 0.46153846153846156,
+        "mean_net_r": -0.06390154905645694,
+        "mean_gross_r": 0.15384615384615385,
+        "sum_net_r": -1.6614402754678805,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 14,
+          "target": 12
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "tp1_dom_btc_in_block",
+      "why": "Latest closed 15m bar must still overlap the block.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5,
+        "dominance_agree": true,
+        "btc_agree": true,
+        "price_in_block": true
+      },
+      "in_sample": {
+        "shown": 32,
+        "no_fill": 13,
+        "settled": 19,
+        "win_rate": 0.3684210526315789,
+        "mean_net_r": -0.25931388066997235,
+        "mean_gross_r": -0.07894736842105263,
+        "sum_net_r": -4.926963732729475,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 12,
+          "target": 7
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 23,
+        "no_fill": 9,
+        "settled": 14,
+        "win_rate": 0.42857142857142855,
+        "mean_net_r": -0.15199947993251112,
+        "mean_gross_r": 0.07142857142857142,
+        "sum_net_r": -2.1279927190551557,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 8,
+          "target": 6
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 55,
+        "no_fill": 22,
+        "settled": 33,
+        "win_rate": 0.3939393939393939,
+        "mean_net_r": -0.2137865591449888,
+        "mean_gross_r": -0.015151515151515152,
+        "sum_net_r": -7.054956451784631,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 20,
+          "target": 13
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "tp1_dom_btc_paper_hours",
+      "why": "Skip Berlin hours where the copied Hamid book, n>=10, had negative mean gross R.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5,
+        "dominance_agree": true,
+        "btc_agree": true,
+        "skip_paper_bad_hours": true
+      },
+      "in_sample": {
+        "shown": 45,
+        "no_fill": 30,
+        "settled": 15,
+        "win_rate": 0.4,
+        "mean_net_r": -0.19095408189303223,
+        "mean_gross_r": 0.0,
+        "sum_net_r": -2.8643112283954832,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 9,
+          "target": 6
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 22,
+        "no_fill": 9,
+        "settled": 13,
+        "win_rate": 0.46153846153846156,
+        "mean_net_r": -0.0595728167865445,
+        "mean_gross_r": 0.15384615384615385,
+        "sum_net_r": -0.7744466182250784,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 7,
+          "target": 6
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 67,
+        "no_fill": 39,
+        "settled": 28,
+        "win_rate": 0.42857142857142855,
+        "mean_net_r": -0.12995563737930577,
+        "mean_gross_r": 0.07142857142857142,
+        "sum_net_r": -3.6387578466205617,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 16,
+          "target": 12
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "tp1_dom_btc_tehran_window",
+      "why": "Only the documented Tehran send window, 10:00 through 21:59.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5,
+        "dominance_agree": true,
+        "btc_agree": true,
+        "tehran_send_window": true
+      },
+      "in_sample": {
+        "shown": 32,
+        "no_fill": 18,
+        "settled": 14,
+        "win_rate": 0.14285714285714285,
+        "mean_net_r": -0.8838577458621001,
+        "mean_gross_r": -0.6428571428571429,
+        "sum_net_r": -12.374008442069401,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 12,
+          "target": 2
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 16,
+        "no_fill": 8,
+        "settled": 8,
+        "win_rate": 0.5,
+        "mean_net_r": 0.0375711795567,
+        "mean_gross_r": 0.25,
+        "sum_net_r": 0.3005694364536,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 4,
+          "target": 4
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 48,
+        "no_fill": 26,
+        "settled": 22,
+        "win_rate": 0.2727272727272727,
+        "mean_net_r": -0.5487926820734456,
+        "mean_gross_r": -0.3181818181818182,
+        "sum_net_r": -12.073439005615802,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 16,
+          "target": 6
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "tp1_dom_btc_funding",
+      "why": "Skip longs when OKX funding is above +0.01 percent and shorts when funding is below -0.01 percent. Missing funding fails closed.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5,
+        "dominance_agree": true,
+        "btc_agree": true,
+        "avoid_crowded_funding": true
+      },
+      "in_sample": {
+        "shown": 47,
+        "no_fill": 30,
+        "settled": 17,
+        "win_rate": 0.4117647058823529,
+        "mean_net_r": -0.15500399837325213,
+        "mean_gross_r": 0.029411764705882353,
+        "sum_net_r": -2.6350679723452863,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 10,
+          "target": 7
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 25,
+        "no_fill": 12,
+        "settled": 13,
+        "win_rate": 0.38461538461538464,
+        "mean_net_r": -0.26395672558627675,
+        "mean_gross_r": -0.038461538461538464,
+        "sum_net_r": -3.431437432621598,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 8,
+          "target": 5
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 72,
+        "no_fill": 42,
+        "settled": 30,
+        "win_rate": 0.4,
+        "mean_net_r": -0.20221684683222949,
+        "mean_gross_r": 0.0,
+        "sum_net_r": -6.066505404966884,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 18,
+          "target": 12
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "tp1_dom_btc_oi",
+      "why": "Require the last fully closed daily OKX open-interest change to be non-negative. Missing OI fails closed.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 1.5,
+        "dominance_agree": true,
+        "btc_agree": true,
+        "oi_not_falling": true
+      },
+      "in_sample": {
+        "shown": 17,
+        "no_fill": 9,
+        "settled": 8,
+        "win_rate": 0.375,
+        "mean_net_r": -0.26965844712869913,
+        "mean_gross_r": -0.0625,
+        "sum_net_r": -2.157267577029593,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 5,
+          "target": 3
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 12,
+        "no_fill": 2,
+        "settled": 10,
+        "win_rate": 0.4,
+        "mean_net_r": -0.20170938402424293,
+        "mean_gross_r": 0.0,
+        "sum_net_r": -2.0170938402424294,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 6,
+          "target": 4
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 29,
+        "no_fill": 11,
+        "settled": 18,
+        "win_rate": 0.3888888888888889,
+        "mean_net_r": -0.23190896762622348,
+        "mean_gross_r": -0.027777777777777776,
+        "sum_net_r": -4.1743614172720225,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 11,
+          "target": 7
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "trail_baseline",
+      "why": "Copied paper trail management on the same second-pullback setups.",
+      "rules": {
+        "management": "trail"
+      },
+      "in_sample": {
+        "shown": 67,
+        "no_fill": 44,
+        "settled": 23,
+        "win_rate": 0.2608695652173913,
+        "mean_net_r": -0.16847117283330731,
+        "mean_gross_r": 0.015127947193904034,
+        "sum_net_r": -3.874836975166068,
+        "max_gross_r": 1.5000000000000069,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 8,
+          "target": 4,
+          "trail": 11
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 44,
+        "no_fill": 27,
+        "settled": 17,
+        "win_rate": 0.17647058823529413,
+        "mean_net_r": -0.1972580571892486,
+        "mean_gross_r": 0.019104287432048426,
+        "sum_net_r": -3.3533869722172263,
+        "max_gross_r": 1.4999999999999933,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 4,
+          "target": 1,
+          "trail": 12
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 111,
+        "no_fill": 71,
+        "settled": 40,
+        "win_rate": 0.225,
+        "mean_net_r": -0.18070559868458236,
+        "mean_gross_r": 0.016817891795115402,
+        "sum_net_r": -7.228223947383294,
+        "max_gross_r": 1.5000000000000069,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 12,
+          "target": 5,
+          "trail": 23
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "trail_dom_btc",
+      "why": "Trail management plus dominance and BTC agreement.",
+      "rules": {
+        "management": "trail",
+        "dominance_agree": true,
+        "btc_agree": true
+      },
+      "in_sample": {
+        "shown": 49,
+        "no_fill": 32,
+        "settled": 17,
+        "win_rate": 0.29411764705882354,
+        "mean_net_r": -0.10026243268131452,
+        "mean_gross_r": 0.08415333039781996,
+        "sum_net_r": -1.704461355582347,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 5,
+          "target": 3,
+          "trail": 9
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 25,
+        "no_fill": 12,
+        "settled": 13,
+        "win_rate": 0.23076923076923078,
+        "mean_net_r": -0.07285999407609292,
+        "mean_gross_r": 0.1526351930486454,
+        "sum_net_r": -0.947179922989208,
+        "max_gross_r": 1.5000000000000067,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 2,
+          "target": 1,
+          "trail": 10
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 74,
+        "no_fill": 44,
+        "settled": 30,
+        "win_rate": 0.26666666666666666,
+        "mean_net_r": -0.08838804261905182,
+        "mean_gross_r": 0.11382880421317765,
+        "sum_net_r": -2.651641278571555,
+        "max_gross_r": 1.5000000000000067,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 7,
+          "target": 4,
+          "trail": 19
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "trail_dom_btc_h1",
+      "why": "Trail plus 1H confirmation.",
+      "rules": {
+        "management": "trail",
+        "dominance_agree": true,
+        "btc_agree": true,
+        "h1_agree": true
+      },
+      "in_sample": {
+        "shown": 20,
+        "no_fill": 12,
+        "settled": 8,
+        "win_rate": 0.625,
+        "mean_net_r": 0.4160376247042282,
+        "mean_gross_r": 0.5979509850721317,
+        "sum_net_r": 3.328300997633826,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "target": 2,
+          "trail": 6
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 5,
+        "no_fill": 3,
+        "settled": 2,
+        "win_rate": 0.5,
+        "mean_net_r": 0.10341409167823663,
+        "mean_gross_r": 0.34218616412534386,
+        "sum_net_r": 0.20682818335647327,
+        "max_gross_r": 0.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "trail": 2
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 25,
+        "no_fill": 15,
+        "settled": 10,
+        "win_rate": 0.6,
+        "mean_net_r": 0.35351291809902985,
+        "mean_gross_r": 0.5467980208827742,
+        "sum_net_r": 3.5351291809902987,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "target": 2,
+          "trail": 8
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "trail_dom_btc_in_block",
+      "why": "Trail plus price still in the block.",
+      "rules": {
+        "management": "trail",
+        "dominance_agree": true,
+        "btc_agree": true,
+        "price_in_block": true
+      },
+      "in_sample": {
+        "shown": 32,
+        "no_fill": 13,
+        "settled": 19,
+        "win_rate": 0.21052631578947367,
+        "mean_net_r": -0.2236108843734512,
+        "mean_gross_r": -0.04324437212453145,
+        "sum_net_r": -4.248606803095573,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 7,
+          "target": 3,
+          "trail": 9
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 23,
+        "no_fill": 9,
+        "settled": 14,
+        "win_rate": 0.21428571428571427,
+        "mean_net_r": -0.24282609626242194,
+        "mean_gross_r": -0.01939804490133937,
+        "sum_net_r": -3.399565347673907,
+        "max_gross_r": 1.4999999999999893,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 4,
+          "target": 1,
+          "trail": 9
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 55,
+        "no_fill": 22,
+        "settled": 33,
+        "win_rate": 0.21212121212121213,
+        "mean_net_r": -0.23176279244755998,
+        "mean_gross_r": -0.03312774845408633,
+        "sum_net_r": -7.648172150769479,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 11,
+          "target": 4,
+          "trail": 18
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "trail_dom_btc_paper_hours",
+      "why": "Trail plus the paper-book bad-hour skip.",
+      "rules": {
+        "management": "trail",
+        "dominance_agree": true,
+        "btc_agree": true,
+        "skip_paper_bad_hours": true
+      },
+      "in_sample": {
+        "shown": 46,
+        "no_fill": 31,
+        "settled": 15,
+        "win_rate": 0.26666666666666666,
+        "mean_net_r": -0.06158458074628299,
+        "mean_gross_r": 0.12936950114674922,
+        "sum_net_r": -0.9237687111942448,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 4,
+          "target": 3,
+          "trail": 8
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 22,
+        "no_fill": 9,
+        "settled": 13,
+        "win_rate": 0.15384615384615385,
+        "mean_net_r": -0.16656239523351696,
+        "mean_gross_r": 0.04685657539918139,
+        "sum_net_r": -2.1653111380357206,
+        "max_gross_r": 0.5000000000000066,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 2,
+          "trail": 11
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 68,
+        "no_fill": 40,
+        "settled": 28,
+        "win_rate": 0.21428571428571427,
+        "mean_net_r": -0.11032428032964162,
+        "mean_gross_r": 0.09105992847823559,
+        "sum_net_r": -3.0890798492299654,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 6,
+          "target": 3,
+          "trail": 19
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "trail_dom_btc_tehran_window",
+      "why": "Trail plus the Tehran send window.",
+      "rules": {
+        "management": "trail",
+        "dominance_agree": true,
+        "btc_agree": true,
+        "tehran_send_window": true
+      },
+      "in_sample": {
+        "shown": 32,
+        "no_fill": 18,
+        "settled": 14,
+        "win_rate": 0.14285714285714285,
+        "mean_net_r": -0.17436001056712805,
+        "mean_gross_r": 0.06664059243782926,
+        "sum_net_r": -2.4410401479397925,
+        "max_gross_r": 1.5000000000000089,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 3,
+          "target": 1,
+          "trail": 10
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 16,
+        "no_fill": 8,
+        "settled": 8,
+        "win_rate": 0.125,
+        "mean_net_r": 0.13192054706007142,
+        "mean_gross_r": 0.3443493675033714,
+        "sum_net_r": 1.0553643764805714,
+        "max_gross_r": 1.5000000000000067,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "target": 1,
+          "trail": 7
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 48,
+        "no_fill": 26,
+        "settled": 22,
+        "win_rate": 0.13636363636363635,
+        "mean_net_r": -0.0629852623390555,
+        "mean_gross_r": 0.16762560155257186,
+        "sum_net_r": -1.3856757714592212,
+        "max_gross_r": 1.5000000000000089,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 3,
+          "target": 2,
+          "trail": 17
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "trail_dom_btc_funding",
+      "why": "Trail plus the crowded-funding skip.",
+      "rules": {
+        "management": "trail",
+        "dominance_agree": true,
+        "btc_agree": true,
+        "avoid_crowded_funding": true
+      },
+      "in_sample": {
+        "shown": 47,
+        "no_fill": 30,
+        "settled": 17,
+        "win_rate": 0.29411764705882354,
+        "mean_net_r": -0.10026243268131452,
+        "mean_gross_r": 0.08415333039781996,
+        "sum_net_r": -1.704461355582347,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 5,
+          "target": 3,
+          "trail": 9
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 25,
+        "no_fill": 12,
+        "settled": 13,
+        "win_rate": 0.23076923076923078,
+        "mean_net_r": -0.07285999407609292,
+        "mean_gross_r": 0.1526351930486454,
+        "sum_net_r": -0.947179922989208,
+        "max_gross_r": 1.5000000000000067,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 2,
+          "target": 1,
+          "trail": 10
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 72,
+        "no_fill": 42,
+        "settled": 30,
+        "win_rate": 0.26666666666666666,
+        "mean_net_r": -0.08838804261905182,
+        "mean_gross_r": 0.11382880421317765,
+        "sum_net_r": -2.651641278571555,
+        "max_gross_r": 1.5000000000000067,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 7,
+          "target": 4,
+          "trail": 19
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "trail_dom_btc_oi",
+      "why": "Trail plus non-falling daily open interest.",
+      "rules": {
+        "management": "trail",
+        "dominance_agree": true,
+        "btc_agree": true,
+        "oi_not_falling": true
+      },
+      "in_sample": {
+        "shown": 17,
+        "no_fill": 9,
+        "settled": 8,
+        "win_rate": 0.25,
+        "mean_net_r": -0.3968193431206634,
+        "mean_gross_r": -0.18966089599196428,
+        "sum_net_r": -3.1745547449653073,
+        "max_gross_r": 0.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 3,
+          "trail": 5
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 12,
+        "no_fill": 2,
+        "settled": 10,
+        "win_rate": 0.2,
+        "mean_net_r": -0.21825861462488788,
+        "mean_gross_r": -0.01654923060064494,
+        "sum_net_r": -2.182586146248879,
+        "max_gross_r": 1.5000000000000067,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 3,
+          "target": 1,
+          "trail": 6
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 29,
+        "no_fill": 11,
+        "settled": 18,
+        "win_rate": 0.2222222222222222,
+        "mean_net_r": -0.2976189384007881,
+        "mean_gross_r": -0.09348774855234243,
+        "sum_net_r": -5.357140891214186,
+        "max_gross_r": 1.5000000000000067,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "stop": 6,
+          "target": 1,
+          "trail": 11
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "trail_dom_btc_h1_in_block",
+      "why": "Trail, dominance, BTC, 1H confirmation, and price still in the block.",
+      "rules": {
+        "management": "trail",
+        "dominance_agree": true,
+        "btc_agree": true,
+        "h1_agree": true,
+        "price_in_block": true
+      },
+      "in_sample": {
+        "shown": 7,
+        "no_fill": 3,
+        "settled": 4,
+        "win_rate": 0.75,
+        "mean_net_r": 0.7148639959253725,
+        "mean_gross_r": 0.8991822930184284,
+        "sum_net_r": 2.85945598370149,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "target": 2,
+          "trail": 2
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 4,
+        "no_fill": 2,
+        "settled": 2,
+        "win_rate": 0.5,
+        "mean_net_r": 0.6052160753048046,
+        "mean_gross_r": 0.8494429668494127,
+        "sum_net_r": 1.2104321506096092,
+        "max_gross_r": 1.4999999999999893,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "target": 1,
+          "trail": 1
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 11,
+        "no_fill": 5,
+        "settled": 6,
+        "win_rate": 0.6666666666666666,
+        "mean_net_r": 0.67831468905185,
+        "mean_gross_r": 0.8826025176287565,
+        "sum_net_r": 4.0698881343111,
+        "max_gross_r": 1.5,
+        "count_gross_r_ge_3": 0,
+        "count_mfe_ge_3": 0,
+        "outcomes": {
+          "target": 3,
+          "trail": 3
+        },
+        "positive": false
+      }
+    },
+    {
+      "name": "r3_dom_btc_in_block",
+      "why": "Same reachable-limit gates, planned reward 3R. Reported for the 3R count, not to lower the bar.",
+      "rules": {
+        "management": "tp1",
+        "tp_mult": 3.0,
+        "dominance_agree": true,
+        "btc_agree": true,
+        "price_in_block": true
+      },
+      "in_sample": {
+        "shown": 30,
+        "no_fill": 12,
+        "settled": 18,
+        "win_rate": 0.2222222222222222,
+        "mean_net_r": -0.29005951961223553,
+        "mean_gross_r": -0.1111111111111111,
+        "sum_net_r": -5.22107135302024,
+        "max_gross_r": 3.0,
+        "count_gross_r_ge_3": 4,
+        "count_mfe_ge_3": 4,
+        "outcomes": {
+          "stop": 14,
+          "target": 4
+        },
+        "positive": false
+      },
+      "out_of_sample": {
+        "shown": 21,
+        "no_fill": 8,
+        "settled": 13,
+        "win_rate": 0.38461538461538464,
+        "mean_net_r": 0.32482851731181533,
+        "mean_gross_r": 0.5384615384615384,
+        "sum_net_r": 4.222770725053599,
+        "max_gross_r": 3.0,
+        "count_gross_r_ge_3": 5,
+        "count_mfe_ge_3": 5,
+        "outcomes": {
+          "stop": 8,
+          "target": 5
+        },
+        "positive": false
+      },
+      "full_window_not_used_for_positive_claim": {
+        "shown": 51,
+        "no_fill": 20,
+        "settled": 31,
+        "win_rate": 0.2903225806451613,
+        "mean_net_r": -0.03220324606344002,
+        "mean_gross_r": 0.16129032258064516,
+        "sum_net_r": -0.9983006279666407,
+        "max_gross_r": 3.0,
+        "count_gross_r_ge_3": 9,
+        "count_mfe_ge_3": 9,
+        "outcomes": {
+          "stop": 22,
+          "target": 9
+        },
+        "positive": false
+      }
+    }
+  ],
+  "chosen_on_in_sample": null,
+  "out_of_sample_meets_bar": false
+}

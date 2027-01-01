@@ -1,0 +1,397 @@
+{
+  "live_execution": false,
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT",
+    "AVAXUSDT",
+    "DOTUSDT",
+    "LTCUSDT",
+    "BCHUSDT",
+    "TRXUSDT",
+    "NEARUSDT",
+    "UNIUSDT",
+    "FILUSDT",
+    "APTUSDT",
+    "SUIUSDT",
+    "INJUSDT",
+    "OPUSDT",
+    "ARBUSDT",
+    "ETCUSDT",
+    "WLDUSDT",
+    "POLUSDT"
+  ],
+  "days_requested": 90,
+  "dominance_label": "PROXY reconstructed from CoinGecko market caps of a fixed basket; not CRYPTOCAP and not the live self-built series",
+  "dominance_points": 2160,
+  "kline_sources": {
+    "BTCUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 18 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 137 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ETHUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 26 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 171 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "SOLUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 13 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 140 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "XRPUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 22 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 159 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "BNBUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 44 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 353 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "DOGEUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 41 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 253 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ADAUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 18 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 157 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "LINKUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 53 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 370 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "AVAXUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 42 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 364 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "DOTUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 43 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 413 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "LTCUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 37 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 282 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "BCHUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 48 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 449 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "TRXUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 45 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 282 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "NEARUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 23 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 164 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ATOMUSDT": {
+      "error": "invalid OHLC ATOMUSDT 1h at 1795446000000",
+      "skipped": true
+    },
+    "UNIUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 30 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 332 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "FILUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 34 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 327 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "APTUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 53 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 403 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "SUIUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 35 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 288 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "INJUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 30 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 303 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "OPUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 49 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 389 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ARBUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 45 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 339 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "ETCUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 55 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 506 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "WLDUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 37 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 241 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    },
+    "POLUSDT": {
+      "1h": "Bitunix futures LAST_PRICE; repaired 73 tick-outside OHLC bars",
+      "15m": "Bitunix futures LAST_PRICE; repaired 513 tick-outside OHLC bars",
+      "4h": "aggregated from 1h"
+    }
+  },
+  "fee_round_trip": 0.0018,
+  "positive_definition": "at least 30 settled trades, mean net R > 0, and sum net R > 0, after 0.18 percent round-trip fee",
+  "variants": [
+    {
+      "shown": 111,
+      "no_fill": 71,
+      "open_at_end": 0,
+      "settled": 40,
+      "win_rate": 0.35,
+      "mean_net_r": -0.32252349047969775,
+      "mean_gross_r": -0.125,
+      "sum_net_r": -12.90093961918791,
+      "max_gross_r": 1.5,
+      "count_gross_r_ge_3": 0,
+      "count_mfe_ge_3": 0,
+      "share_mfe_ge_3": 0.0,
+      "outcomes": {
+        "stop": 26,
+        "target": 14
+      },
+      "positive": false,
+      "name": "baseline_copied_rules",
+      "why": "Copied stack: 4H direction, 1H block on a level, second 15m pullback, stop beyond the block by 0.8 ATR, full exit at TP1 1.5R. Dominance must be present and fresh, RANGE allowed.",
+      "rules": {
+        "dominance_agree": false,
+        "btc_agree": false,
+        "h1_agree": false,
+        "max_stop_pct": null,
+        "tp_mult": 1.5
+      }
+    },
+    {
+      "shown": 74,
+      "no_fill": 44,
+      "open_at_end": 0,
+      "settled": 30,
+      "win_rate": 0.4,
+      "mean_net_r": -0.20221684683222949,
+      "mean_gross_r": 0.0,
+      "sum_net_r": -6.066505404966884,
+      "max_gross_r": 1.5,
+      "count_gross_r_ge_3": 0,
+      "count_mfe_ge_3": 0,
+      "share_mfe_ge_3": 0.0,
+      "outcomes": {
+        "stop": 18,
+        "target": 12
+      },
+      "positive": false,
+      "name": "dominance_and_btc_agree",
+      "why": "USDT.D team feeds direction: no alt long while regime is BEARISH, no alt short while BULLISH. Alt direction must match BTC 4H.",
+      "rules": {
+        "dominance_agree": true,
+        "btc_agree": true,
+        "h1_agree": false,
+        "max_stop_pct": null,
+        "tp_mult": 1.5
+      }
+    },
+    {
+      "shown": 25,
+      "no_fill": 15,
+      "open_at_end": 0,
+      "settled": 10,
+      "win_rate": 0.5,
+      "mean_net_r": 0.05671489721625569,
+      "mean_gross_r": 0.25,
+      "sum_net_r": 0.5671489721625569,
+      "max_gross_r": 1.5,
+      "count_gross_r_ge_3": 0,
+      "count_mfe_ge_3": 0,
+      "share_mfe_ge_3": 0.0,
+      "outcomes": {
+        "stop": 5,
+        "target": 5
+      },
+      "positive": false,
+      "name": "h1_agree_and_stop_cap",
+      "why": "Also require 1H trend to match the trade and skip stops wider than 2.5 percent.",
+      "rules": {
+        "dominance_agree": true,
+        "btc_agree": true,
+        "h1_agree": true,
+        "max_stop_pct": 2.5,
+        "tp_mult": 1.5
+      }
+    },
+    {
+      "shown": 55,
+      "no_fill": 22,
+      "open_at_end": 0,
+      "settled": 33,
+      "win_rate": 0.3939393939393939,
+      "mean_net_r": -0.2137865591449888,
+      "mean_gross_r": -0.015151515151515152,
+      "sum_net_r": -7.054956451784631,
+      "max_gross_r": 1.5,
+      "count_gross_r_ge_3": 0,
+      "count_mfe_ge_3": 0,
+      "share_mfe_ge_3": 0.0,
+      "outcomes": {
+        "stop": 20,
+        "target": 13
+      },
+      "positive": false,
+      "name": "limit_still_reachable",
+      "why": "A shown signal is a limit at the block midpoint. The latest closed 15m bar must still overlap the block, and dominance plus BTC must agree. This replaced the fee filter, which cut the sample without improving mean R.",
+      "rules": {
+        "dominance_agree": true,
+        "btc_agree": true,
+        "h1_agree": false,
+        "max_stop_pct": null,
+        "price_in_block": true,
+        "tp_mult": 1.5
+      }
+    },
+    {
+      "shown": 16,
+      "no_fill": 11,
+      "open_at_end": 0,
+      "settled": 5,
+      "win_rate": 0.4,
+      "mean_net_r": -0.14686912756645257,
+      "mean_gross_r": 0.0,
+      "sum_net_r": -0.7343456378322628,
+      "max_gross_r": 1.5,
+      "count_gross_r_ge_3": 0,
+      "count_mfe_ge_3": 0,
+      "share_mfe_ge_3": 0.0,
+      "outcomes": {
+        "stop": 3,
+        "target": 2
+      },
+      "positive": false,
+      "name": "fee_aware_stop",
+      "why": "Skip a setup when the 0.18 percent round-trip fee is more than 0.20R, because a tight stop makes the copied 1.5R target unable to pay costs.",
+      "rules": {
+        "dominance_agree": true,
+        "btc_agree": true,
+        "h1_agree": true,
+        "max_stop_pct": 2.5,
+        "max_fee_r": 0.2,
+        "tp_mult": 1.5
+      }
+    },
+    {
+      "shown": 51,
+      "no_fill": 20,
+      "open_at_end": 0,
+      "settled": 31,
+      "win_rate": 0.2903225806451613,
+      "mean_net_r": -0.03220324606344002,
+      "mean_gross_r": 0.16129032258064516,
+      "sum_net_r": -0.9983006279666407,
+      "max_gross_r": 3.0,
+      "count_gross_r_ge_3": 9,
+      "count_mfe_ge_3": 9,
+      "share_mfe_ge_3": 0.2903225806451613,
+      "outcomes": {
+        "stop": 22,
+        "target": 9
+      },
+      "positive": false,
+      "name": "same_entries_exit_at_3r",
+      "why": "Same gates as limit_still_reachable, but the planned reward is 3R. This tests whether reward above 3 is reachable. It is not used to force a positive claim.",
+      "rules": {
+        "dominance_agree": true,
+        "btc_agree": true,
+        "h1_agree": false,
+        "max_stop_pct": null,
+        "price_in_block": true,
+        "tp_mult": 3.0
+      }
+    }
+  ],
+  "chosen": null,
+  "any_positive": false,
+  "copied_paper": {
+    "hamid": {
+      "n": 397,
+      "mean_r": 0.07984206549118388,
+      "win_rate": 0.690176322418136,
+      "max_r": 1.5006,
+      "min_r": -1.0,
+      "share_r_ge_3": 0.0,
+      "count_r_ge_3": 0,
+      "sum_r": 31.6973
+    },
+    "scan": {
+      "n": 275,
+      "mean_r": 0.10827672727272727,
+      "win_rate": 0.6618181818181819,
+      "max_r": 2.0,
+      "min_r": -1.0,
+      "share_r_ge_3": 0.0,
+      "count_r_ge_3": 0,
+      "sum_r": 29.7761
+    },
+    "alarm": {
+      "n": 3785,
+      "mean_r": 0.015428190224570669,
+      "win_rate": 0.5434610303830911,
+      "max_r": 58.3508,
+      "min_r": -1.0,
+      "share_r_ge_3": 0.0007926023778071334,
+      "count_r_ge_3": 3,
+      "sum_r": 58.395699999999984
+    },
+    "practice": {
+      "n": 60341,
+      "mean_r": 0.07925143766261745,
+      "win_rate": 0.5508526540826304,
+      "max_r": 11.5546,
+      "min_r": -1.0,
+      "share_r_ge_3": 9.94348784408611e-05,
+      "count_r_ge_3": 6,
+      "sum_r": 4782.111
+    },
+    "first": {
+      "n": 1950,
+      "mean_r": 0.1542357435897436,
+      "win_rate": 0.6958974358974359,
+      "max_r": 2.0,
+      "min_r": -1.0,
+      "share_r_ge_3": 0.0,
+      "count_r_ge_3": 0,
+      "sum_r": 300.7597
+    },
+    "inducement": {
+      "n": 8492,
+      "mean_r": 0.22728863636363636,
+      "win_rate": 0.39331135186057464,
+      "max_r": 126.0527,
+      "min_r": -1.0,
+      "share_r_ge_3": 0.06688648139425342,
+      "count_r_ge_3": 568,
+      "sum_r": 1930.1351
+    }
+  }
+}
