@@ -67,6 +67,7 @@ export class DeskService {
     this.journal = [];
     this.lastScan = null;
     this.errors = [];
+    this.symbolErrors = new Map();
     this.running = false;
     this.timer = null;
     this.feed = { bitunix: 'unavailable', basket: 'unavailable' };
@@ -110,6 +111,7 @@ export class DeskService {
       read
     };
     this.bySymbol.set(symbol, pack);
+    this.symbolErrors.delete(symbol);
     return pack;
   }
 
@@ -228,26 +230,29 @@ export class DeskService {
   agents(selected) {
     const op = opinion(this.journal);
     const dom = this.dominance;
-    const pack = this.bySymbol.get(selected) || [...this.bySymbol.values()][0];
-    const read = pack?.read;
+    const pack = this.bySymbol.get(selected) || null;
+    const read = pack?.read || null;
+    const feedError = this.symbolErrors.get(selected) || 'کندل Bitunix نماد انتخابی نیامد';
+    const checked = Boolean(pack && read);
+    const why = read?.gateFa || 'ستاپ این نماد ساخته نشد';
     const btcOk = this.btc?.trend4h && this.btc.trend4h !== 'unknown';
     return [
       card('usdt', 'USDT.D', 'سهم تتر از سبد مارکت‌کپ CoinGecko، سپس سری ساعتی', dom?.usdtD == null ? 'unavailable' : (dom.regime === 'INSUFFICIENT' ? 'fail' : 'pass'), dom?.usdtD == null ? (dom?.reason || 'unavailable') : `${dom.usdtD.toFixed(3)} · ${dom.regime || 'INSUFFICIENT'} · ${dom.bars1h || 0} کندل ۱س`, 'PROXY', op),
       card('btcd', 'BTC.D', 'سهم بیت‌کوین از همان سبد، بعد از USDT.D', dom?.btcD == null ? 'unavailable' : (dom.btc1hDir ? 'pass' : 'fail'), dom?.btcD == null ? (dom?.reason || 'unavailable') : `${dom.btcD.toFixed(3)} · ۱س ${dom.btc1hDir || 'unavailable'}`, 'PROXY', op),
       card('cryptocap', 'CRYPTOCAP', 'سری TradingView CRYPTOCAP', 'unavailable', 'فید عمومی CRYPTOCAP در این مسیر نیست', 'unavailable', op),
       card('btc4h', 'BTC 4H', 'جهت ۴ ساعته بیت‌کوین از کندل Bitunix', btcOk ? 'pass' : 'unavailable', btcOk ? this.btc.trend4h : 'unavailable', 'LIVE', op),
-      card('feed', 'Bitunix', 'کندل عمومی فیوچرز نماد انتخابی', pack ? 'pass' : 'unavailable', pack ? `${pack.symbol} LIVE` : 'کندل Bitunix نیامد', pack ? 'LIVE' : 'LIVE', op),
-      card('trend', '4H coin', 'جهت ۴ ساعته نماد انتخابی', !read || read.trend4h === 'unknown' ? 'unavailable' : (read.trend4h === 'range' ? 'fail' : 'pass'), read ? read.trend4h : 'unavailable', 'LIVE', op),
-      card('block', '1H OB', 'اوردر بلاک ۱ ساعته معتبر', !read ? 'unavailable' : (read.blocks > 0 ? 'pass' : 'fail'), read ? `${read.blocks} block` : 'unavailable', 'LIVE', op),
-      card('level', 'Level', 'سطح معتبر با واکنش ۶ کندل و ۳ برابر تلورانس', !read ? 'unavailable' : (read.setup?.level != null ? 'pass' : 'fail'), read?.setup?.level != null ? String(read.setup.level) : (read?.gateFa || 'سطح داخل باکس نیست'), 'LIVE', op),
-      card('pullback', '15m pullback', 'پولبک دوم ۱۵ دقیقه', !read?.setup ? 'unavailable' : (read.setup.waiting ? 'fail' : 'pass'), read?.setup ? `${read.setup.touches} touch` : (read?.gateFa || 'ستاپ نیست'), 'LIVE', op),
-      card('fee', 'Fee gate', 'رد اگر cost_in_r با کارمزد ۰٫۱۵٪ دست‌کم ۰٫۲۵R باشد', !read?.setup ? 'unavailable' : (read.setup.feeRejected ? 'fail' : 'pass'), read?.setup ? read.setup.costInR.toFixed(3) + 'R' : 'ستاپ نیست', 'LIVE', op)
+      card('feed', 'Bitunix', 'کندل عمومی فیوچرز نماد انتخابی', checked ? 'pass' : 'unavailable', checked ? `${pack.symbol} LIVE · ${pack.closed15.length} کندل ۱۵د` : feedError, 'LIVE', op),
+      card('trend', '4H coin', 'جهت ۴ ساعته نماد انتخابی', !checked || read.trend4h === 'unknown' ? 'unavailable' : (read.trend4h === 'range' ? 'fail' : 'pass'), checked ? `${selected} · ${read.trend4h}` : feedError, 'LIVE', op),
+      card('block', '1H OB', 'اوردر بلاک ۱ ساعته معتبر', !checked ? 'unavailable' : (read.blocks > 0 ? 'pass' : 'fail'), checked ? `${selected} · ${read.blocks} block` : feedError, 'LIVE', op),
+      card('level', 'Level', 'سطح معتبر با واکنش ۶ کندل و ۳ برابر تلورانس', !checked ? 'unavailable' : (read.setup?.level != null ? 'pass' : 'fail'), !checked ? feedError : (read.setup?.level != null ? `${selected} · ${read.setup.level}` : `${selected} · ${why}`), 'LIVE', op),
+      card('pullback', '15m pullback', 'پولبک دوم ۱۵ دقیقه', !checked ? 'unavailable' : (read.setup && !read.setup.waiting ? 'pass' : 'fail'), !checked ? feedError : (read.setup ? `${selected} · ${read.setup.touches} touch` : `${selected} · ${why}`), 'LIVE', op),
+      card('fee', 'Fee gate', 'رد اگر cost_in_r با کارمزد ۰٫۱۵٪ دست‌کم ۰٫۲۵R باشد', !checked ? 'unavailable' : (!read.setup ? 'fail' : (read.setup.feeRejected ? 'fail' : 'pass')), !checked ? feedError : (read.setup ? `${selected} · ${read.setup.costInR.toFixed(3)}R` : `${selected} · ${why}`), 'LIVE', op)
     ];
   }
 
   snapshot(symbol) {
-    const selected = this.bySymbol.has(symbol) ? symbol : (this.bySymbol.keys().next().value || 'BTCUSDT');
-    const pack = this.bySymbol.get(selected);
+    const selected = symbol || 'BTCUSDT';
+    const pack = this.bySymbol.get(selected) || null;
     const read = pack?.read || null;
     const overlay = read?.setup
       ? {
@@ -303,7 +308,8 @@ export class DeskService {
             price: null,
             candles: [],
             overlay: null,
-            status: 'unavailable'
+            status: 'unavailable',
+            reason: this.symbolErrors.get(selected) || 'کندل Bitunix نماد انتخابی نیامد'
           },
       agents: this.agents(selected),
       journal: {
@@ -356,6 +362,7 @@ export class DeskService {
       } catch (e) {
         this.btc = { trend4h: null, label: 'LIVE', status: 'unavailable', source: 'bitunix_futures', reason: e.message };
         this.feed.bitunix = 'unavailable';
+        this.symbolErrors.set('BTCUSDT', e.message);
         this.errors.push(`BTCUSDT: ${e.message}`);
       }
 
@@ -365,6 +372,7 @@ export class DeskService {
           await this.loadSymbol(symbol);
           this.feed.bitunix = 'LIVE';
         } catch (e) {
+          this.symbolErrors.set(symbol, e.message);
           this.errors.push(`${symbol}: ${e.message}`);
         }
         await new Promise((r) => setTimeout(r, 180));
@@ -374,6 +382,7 @@ export class DeskService {
         try {
           await this.loadSymbol(symbol);
         } catch (e) {
+          this.symbolErrors.set(symbol, e.message);
           this.errors.push(`${symbol} retry: ${e.message}`);
         }
       }
@@ -391,7 +400,12 @@ export class DeskService {
 
   async ensureSymbol(symbol) {
     if (!this.bySymbol.has(symbol)) {
-      await this.loadSymbol(symbol);
+      try {
+        await this.loadSymbol(symbol);
+      } catch (e) {
+        this.symbolErrors.set(symbol, e.message);
+        this.errors.push(`${symbol}: ${e.message}`);
+      }
     }
     return this.snapshot(symbol);
   }

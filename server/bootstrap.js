@@ -160,7 +160,7 @@ export function createApp() {
       if (!desk.lastScan && !desk.running) {
         desk.refresh().catch((e) => console.error('desk refresh', redact(e.message)));
       }
-      if (!desk.bySymbol.has(symbol) && desk.lastScan) {
+      if (!desk.bySymbol.has(symbol) && (desk.lastScan || desk.running)) {
         await desk.ensureSymbol(symbol);
       }
       res.json(desk.snapshot(symbol));

@@ -136,7 +136,8 @@ function renderChart(data) {
   drawOverlay(data);
   const label = data.chart?.label || 'unavailable';
   const px = data.chart?.price;
-  setText('chartMeta', `${data.chart?.symbol || state.symbol} · ${label} · ${px == null ? 'قیمت unavailable' : fmt(px, 2)} · کندل ۱۵د`);
+  const why = data.chart?.reason ? ` · ${data.chart.reason}` : '';
+  setText('chartMeta', `${data.chart?.symbol || state.symbol} · ${label} · ${px == null ? 'قیمت unavailable' : fmt(px, 2)} · کندل ۱۵د${why}`);
 }
 
 function fillSymbols(list) {
