@@ -13,7 +13,10 @@
     "desktop:build": "electron-builder --publish never",
     "desktop:build:linux": "electron-builder --linux AppImage deb --publish never",
     "desktop:build:win": "electron-builder --win nsis --publish never",
-    "desktop:build:mac": "electron-builder --mac dmg --publish never"
+    "desktop:build:mac": "electron-builder --mac dmg --publish never",
+    "backtest": "node scripts/run-backtest.mjs",
+    "verify": "node scripts/verify-stack.mjs",
+    "test:pipeline": "node scripts/verify-stack.mjs && node scripts/run-backtest.mjs"
   },
   "dependencies": {
     "axios": "^1.6.2",

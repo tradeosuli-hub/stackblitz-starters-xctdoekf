@@ -99,6 +99,103 @@ export async function getKlines(symbol, interval = '15m', limit = 200) {
   return s;
 }
 
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function fetchBinanceRange(symbol, interval, endTimeMs, limit = 1500) {
+  const { data } = await binance.get('/fapi/v1/klines', {
+    params: {
+      symbol,
+      interval,
+      endTime: endTimeMs,
+      limit: Math.min(limit, 1500)
+    }
+  });
+  return mapBinance(data);
+}
+
+async function fetchBitunixRange(symbol, interval, endTimeMs, limit = 200) {
+  const { data } = await bitunix.get('/api/v1/futures/market/kline', {
+    params: {
+      symbol,
+      interval,
+      limit: Math.min(limit, 200),
+      endTime: endTimeMs
+    }
+  });
+  if (Number(data.code) !== 0 || !data.data?.length) {
+    throw new Error(data.msg || 'bitunix empty');
+  }
+  return data.data
+    .map((x) => ({
+      timestamp: Number(x.time) * (String(x.time).length > 12 ? 1 : 1000),
+      open: parseFloat(x.open),
+      high: parseFloat(x.high),
+      low: parseFloat(x.low),
+      close: parseFloat(x.close),
+      volume: parseFloat(x.baseVol || x.quoteVol || 0)
+    }))
+    .sort((a, b) => a.timestamp - b.timestamp);
+}
+
+/**
+ * Paginated historical klines (public Bitunix / Binance). Ascending by timestamp.
+ * @param {string} symbol
+ * @param {'15m'|'1h'|string} interval
+ * @param {{ days?: number, endTime?: number, minBars?: number }} [opts]
+ * @returns {Promise<{ source: string, mode: 'live', klines: array, pages: number }>}
+ */
+export async function getHistoricalKlines(symbol, interval = '15m', opts = {}) {
+  const days = Number(opts.days || process.env.BACKTEST_DAYS || 14);
+  const endTime = Number(opts.endTime || Date.now());
+  const tfMs = interval === '1h' || interval === '60m' ? 3600_000 : 900_000;
+  const targetBars = Number(opts.minBars || Math.ceil((days * 86400_000) / tfMs) + 20);
+  const prefer = (process.env.KLINE_PRIMARY || 'bitunix').toLowerCase();
+
+  const fetchers = prefer === 'binance'
+    ? [
+      { name: 'binance_futures', page: 1500, fn: fetchBinanceRange },
+      { name: 'bitunix_futures', page: 200, fn: fetchBitunixRange }
+    ]
+    : [
+      { name: 'bitunix_futures', page: 200, fn: fetchBitunixRange },
+      { name: 'binance_futures', page: 1500, fn: fetchBinanceRange }
+    ];
+
+  let lastErr = null;
+  for (const venue of fetchers) {
+    try {
+      const byTs = new Map();
+      let cursor = endTime;
+      let pages = 0;
+      const maxPages = Math.ceil(targetBars / Math.max(1, venue.page)) + 4;
+
+      while (byTs.size < targetBars && pages < maxPages) {
+        const batch = await venue.fn(symbol, interval, cursor, venue.page);
+        if (!batch.length) break;
+        for (const k of batch) byTs.set(k.timestamp, k);
+        pages += 1;
+        const oldest = Math.min(...batch.map((k) => k.timestamp));
+        const nextCursor = oldest - 1;
+        if (nextCursor >= cursor) break;
+        cursor = nextCursor;
+        if (batch.length < Math.min(venue.page, 50)) break;
+        await sleep(120);
+      }
+
+      const klines = [...byTs.values()].sort((a, b) => a.timestamp - b.timestamp);
+      if (klines.length < 80) {
+        throw new Error(`${venue.name}: only ${klines.length} bars`);
+      }
+      return { source: venue.name, mode: 'live', klines, pages };
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw new Error(`historical klines failed for ${symbol} ${interval}: ${lastErr?.message || lastErr}`);
+}
+
 export async function getTickerPrice(symbol) {
   try {
     const { data } = await binance.get('/fapi/v1/ticker/price', { params: { symbol } });

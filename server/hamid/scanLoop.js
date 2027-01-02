@@ -13,6 +13,8 @@ function parseSymbols() {
 export class ScanService {
   constructor() {
     this.running = false;
+    /** @type {Promise<object>|null} */
+    this._inFlight = null;
     this.lastScan = null;
     this.dominance = null;
     this.analyses = [];
@@ -74,66 +76,80 @@ export class ScanService {
   }
 
   async runScan({ force = false } = {}) {
-    if (this.running) return this.snapshot();
+    // Wait for in-flight scan instead of returning a half-empty snapshot
+    // (bootstrap kicks an initial scan; /api/scan?force=1 must not race it).
+    while (this._inFlight) {
+      const snap = await this._inFlight;
+      if (!force) return snap || this.snapshot();
+      // force=true: loop until lock free, then start a fresh pass
+    }
+
     this.running = true;
+    const run = this._runScanBody({ force });
+    this._inFlight = run;
+    try {
+      return await run;
+    } finally {
+      if (this._inFlight === run) this._inFlight = null;
+      this.running = false;
+    }
+  }
+
+  async _runScanBody({ force = false } = {}) {
     this.errors = [];
     this.marketModes = new Set();
 
-    try {
-      const clockOk = engineClockOk();
-      if (!clockOk && !force && process.env.IGNORE_TEHRAN_CLOCK !== '1') {
-        this.lastScan = {
-          at: new Date().toISOString(),
-          skipped: true,
-          reason: 'خارج از ساعت موتور تهران (۰۷–۲۲) — برای اجبار: force=1 یا IGNORE_TEHRAN_CLOCK=1'
-        };
-        return this.snapshot();
-      }
-
-      const prefer = process.env.DOMINANCE_MODE || 'auto';
-      this.dominance = await getDominanceSnapshot(prefer);
-
-      if (!this.dominance.ok && !force) {
-        this.lastScan = {
-          at: new Date().toISOString(),
-          skipped: true,
-          reason: 'dominance_blocked',
-          dominance: this.dominance
-        };
-        this.analyses = [];
-        return this.snapshot();
-      }
-
-      const symbols = parseSymbols();
-      const analyses = [];
-      const fresh = [];
-
-      for (const symbol of symbols) {
-        try {
-          const a = await this.scanOne(symbol, this.dominance);
-          analyses.push(a);
-          for (const p of a.probes || []) fresh.push(classifyRecord(p));
-          for (const s of a.signals || []) fresh.push(classifyRecord(s));
-        } catch (err) {
-          this.errors.push({ symbol, message: err.message });
-        }
-      }
-
-      this.analyses = analyses;
-      this.ledger = mergeLedger(this.ledger, fresh).slice(0, 200);
+    const clockOk = engineClockOk();
+    if (!clockOk && !force && process.env.IGNORE_TEHRAN_CLOCK !== '1') {
       this.lastScan = {
         at: new Date().toISOString(),
-        skipped: false,
-        symbols: symbols.length,
-        probes: fresh.filter((r) => r.kind === 'probe').length,
-        signals: fresh.filter((r) => r.kind === 'signal').length,
-        marketModes: [...this.marketModes],
-        forced: force || !clockOk
+        skipped: true,
+        reason: 'خارج از ساعت موتور تهران (۰۷–۲۲) — برای اجبار: force=1 یا IGNORE_TEHRAN_CLOCK=1'
       };
       return this.snapshot();
-    } finally {
-      this.running = false;
     }
+
+    const prefer = process.env.DOMINANCE_MODE || 'auto';
+    this.dominance = await getDominanceSnapshot(prefer);
+
+    if (!this.dominance.ok && !force) {
+      this.lastScan = {
+        at: new Date().toISOString(),
+        skipped: true,
+        reason: 'dominance_blocked',
+        dominance: this.dominance
+      };
+      this.analyses = [];
+      return this.snapshot();
+    }
+
+    const symbols = parseSymbols();
+    const analyses = [];
+    const fresh = [];
+
+    for (const symbol of symbols) {
+      try {
+        const a = await this.scanOne(symbol, this.dominance);
+        analyses.push(a);
+        for (const p of a.probes || []) fresh.push(classifyRecord(p));
+        for (const s of a.signals || []) fresh.push(classifyRecord(s));
+      } catch (err) {
+        this.errors.push({ symbol, message: err.message });
+      }
+    }
+
+    this.analyses = analyses;
+    this.ledger = mergeLedger(this.ledger, fresh).slice(0, 200);
+    this.lastScan = {
+      at: new Date().toISOString(),
+      skipped: false,
+      symbols: symbols.length,
+      probes: fresh.filter((r) => r.kind === 'probe').length,
+      signals: fresh.filter((r) => r.kind === 'signal').length,
+      marketModes: [...this.marketModes],
+      forced: force || !clockOk
+    };
+    return this.snapshot();
   }
 
   approve(id, note = '') {
