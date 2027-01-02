@@ -40,6 +40,26 @@ header .brand span{color:var(--gr);font-weight:600;font-size:12px;margin-right:8
 .pill.live{color:var(--gr);border-color:#1f3b23;background:#142018}
 .pill.demo{color:var(--ye);border-color:#3b351f;background:#1c1a10}
 .pill.blocked{color:var(--rd);border-color:#3b1f23;background:#1c1012}
+.pill.reconnecting{color:var(--or);border-color:#3b2a1f;background:#1c1510}
+.livebar{
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;
+  padding:8px 14px;border-bottom:1px solid var(--bd);background:rgba(20,24,28,.9);
+  font-size:12px;
+}
+.livebar .dot{
+  width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:6px;
+  background:var(--mu);box-shadow:0 0 0 0 rgba(115,191,105,.55);
+}
+.livebar.online .dot{background:var(--gr);animation:pulse 1.8s ease-out infinite}
+.livebar.reconnecting .dot{background:var(--or);animation:pulse 1s ease-out infinite}
+.livebar.offline .dot{background:var(--rd)}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(115,191,105,.5)}
+  70%{box-shadow:0 0 0 8px rgba(115,191,105,0)}
+  100%{box-shadow:0 0 0 0 rgba(115,191,105,0)}
+}
+.livebar .meta{color:var(--mu)}
+.livebar b{color:var(--tx);font-weight:700}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 14px 6px}
 @media(min-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kpi{background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;position:relative;overflow:hidden}
@@ -103,6 +123,15 @@ footer{padding:16px 14px 28px;color:var(--dim);font-size:11.5px;text-align:cente
   </div>
 </header>
 
+<div class="livebar reconnecting" id="liveBar" aria-live="polite">
+  <div>
+    <span class="dot" aria-hidden="true"></span>
+    <b id="liveLabel">در حال اتصال…</b>
+    <span class="meta" id="liveDetail"> —</span>
+  </div>
+  <div class="meta" id="liveMeta">همگام‌سازی خودکار فعال است</div>
+</div>
+
 <section class="kpis" id="kpis"></section>
 
 <nav class="tabs" id="tabs">
@@ -141,12 +170,40 @@ footer{padding:16px 14px 28px;color:var(--dim);font-size:11.5px;text-align:cente
 const $ = (s) => document.querySelector(s);
 let STATE = null;
 let TAB = 'signals';
+const IS_DESKTOP = !!(window.pulDesktop?.isDesktop) || new URLSearchParams(location.search).has('desktop');
+const LIVE = {
+  status: 'reconnecting', // online | reconnecting | offline
+  lastOkAt: null,
+  failStreak: 0,
+  pollTimer: null,
+  healthTimer: null,
+  backoffMs: 2000,
+  healthyPollMs: 15000,
+  healthPollMs: 5000
+};
 
 function faNum(n){
   if(n==null||Number.isNaN(n)) return '—';
   return Number(n).toLocaleString('fa-IR',{maximumFractionDigits:6});
 }
 function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function setLiveStatus(status, detail){
+  LIVE.status = status;
+  const bar = $('#liveBar');
+  bar.className = 'livebar ' + status;
+  const labels = {
+    online: IS_DESKTOP ? 'دسکتاپ · آنلاین زنده' : 'آنلاین زنده',
+    reconnecting: 'در حال اتصال مجدد…',
+    offline: 'آفلاین — تلاش برای بازگشت'
+  };
+  $('#liveLabel').textContent = labels[status] || status;
+  $('#liveDetail').textContent = detail ? ' · ' + detail : '';
+  const last = LIVE.lastOkAt
+    ? new Date(LIVE.lastOkAt).toLocaleTimeString('fa-IR')
+    : '—';
+  $('#liveMeta').textContent = `آخرین همگام‌سازی: ${last} · بازهٔ تازه‌سازی خودکار`;
+}
 
 function modePill(modes){
   const set = new Set(modes||[]);
@@ -160,7 +217,10 @@ function renderPills(s){
   const d = s.dominance || {};
   const cls = d.mode==='demo'?'demo':(!d.ok?'blocked':'live');
   const clock = s.engineClockOk ? '<span class="pill live">ساعت موتور: باز</span>' : '<span class="pill demo">ساعت موتور: خارج از ۰۷–۲۲</span>';
+  const connCls = LIVE.status==='online'?'live':LIVE.status==='reconnecting'?'reconnecting':'blocked';
+  const connTxt = LIVE.status==='online'?'اتصال: زنده':LIVE.status==='reconnecting'?'اتصال: در حال وصل':'اتصال: قطع';
   $('#statusPills').innerHTML = [
+    `<span class="pill ${connCls}">${connTxt}</span>`,
     `<span class="pill ${cls}">دامیننس: ${esc(d.label||'—')}</span>`,
     modePill(s.marketModes),
     clock,
@@ -301,17 +361,77 @@ function paint(){
   showTab(TAB);
 }
 
-async function loadState(){
-  const r = await fetch('/api/state');
-  STATE = await r.json();
-  paint();
+function clearPollTimers(){
+  if(LIVE.pollTimer){ clearTimeout(LIVE.pollTimer); LIVE.pollTimer = null; }
+  if(LIVE.healthTimer){ clearTimeout(LIVE.healthTimer); LIVE.healthTimer = null; }
 }
+
+function scheduleStatePoll(ms){
+  if(LIVE.pollTimer) clearTimeout(LIVE.pollTimer);
+  LIVE.pollTimer = setTimeout(() => { loadState().catch(()=>{}); }, ms);
+}
+
+function scheduleHealthPoll(ms){
+  if(LIVE.healthTimer) clearTimeout(LIVE.healthTimer);
+  LIVE.healthTimer = setTimeout(() => { pingHealth().catch(()=>{}); }, ms);
+}
+
+async function pingHealth(){
+  try{
+    const r = await fetch('/api/health', { cache: 'no-store' });
+    if(!r.ok) throw new Error('health '+r.status);
+    const h = await r.json();
+    LIVE.failStreak = 0;
+    LIVE.backoffMs = 2000;
+    LIVE.lastOkAt = Date.now();
+    const up = h.uptimeSec != null ? `آپتایم ${faNum(h.uptimeSec)}ث` : '';
+    setLiveStatus('online', up);
+    if(STATE) renderPills(STATE);
+    scheduleHealthPoll(LIVE.healthPollMs);
+  } catch (e){
+    LIVE.failStreak += 1;
+    const status = LIVE.failStreak >= 3 ? 'offline' : 'reconnecting';
+    setLiveStatus(status, `تلاش ${faNum(LIVE.failStreak)}`);
+    if(STATE) renderPills(STATE);
+    LIVE.backoffMs = Math.min(30000, LIVE.backoffMs * 1.6);
+    scheduleHealthPoll(LIVE.backoffMs);
+    scheduleStatePoll(LIVE.backoffMs);
+  }
+}
+
+async function loadState(){
+  try{
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    if(!r.ok) throw new Error('state '+r.status);
+    STATE = await r.json();
+    LIVE.failStreak = 0;
+    LIVE.backoffMs = 2000;
+    LIVE.lastOkAt = Date.now();
+    if(LIVE.status !== 'online') setLiveStatus('online', 'همگام');
+    paint();
+    scheduleStatePoll(LIVE.healthyPollMs);
+  } catch (e){
+    LIVE.failStreak += 1;
+    const status = LIVE.failStreak >= 3 ? 'offline' : 'reconnecting';
+    setLiveStatus(status, 'قطع موقت شبکه/سرور');
+    if(STATE) renderPills(STATE);
+    LIVE.backoffMs = Math.min(30000, Math.max(LIVE.backoffMs, 2000) * 1.5);
+    scheduleStatePoll(LIVE.backoffMs);
+  }
+}
+
 async function runScan(){
   $('#btnScan').disabled = true;
   try{
-    const r = await fetch('/api/scan?force=1');
+    const r = await fetch('/api/scan?force=1', { cache: 'no-store' });
+    if(!r.ok) throw new Error('scan failed');
     STATE = await r.json();
+    LIVE.lastOkAt = Date.now();
+    setLiveStatus('online', 'اسکن تازه');
     paint();
+  } catch (e){
+    setLiveStatus('reconnecting', 'اسکن ناموفق — تلاش دوباره');
+    scheduleStatePoll(2000);
   } finally {
     $('#btnScan').disabled = false;
   }
@@ -321,21 +441,42 @@ document.querySelectorAll('nav.tabs button').forEach(b=>{
   b.addEventListener('click',()=>showTab(b.dataset.tab));
 });
 $('#btnScan').addEventListener('click', runScan);
-$('#btnRefresh').addEventListener('click', loadState);
+$('#btnRefresh').addEventListener('click', () => loadState());
 document.body.addEventListener('click', async (e)=>{
   const id = e.target?.dataset?.approve;
   if(!id) return;
   e.target.disabled = true;
-  await fetch('/api/approve-signal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
-  await loadState();
-  showTab('journal');
+  try{
+    await fetch('/api/approve-signal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    await loadState();
+    showTab('journal');
+  } catch {
+    setLiveStatus('reconnecting', 'ذخیره ژورنال ناموفق');
+  }
 });
 
+window.addEventListener('online', () => {
+  setLiveStatus('reconnecting', 'شبکه برگشت');
+  LIVE.backoffMs = 1500;
+  pingHealth();
+  loadState();
+});
+window.addEventListener('offline', () => {
+  setLiveStatus('offline', 'بدون اینترنت');
+});
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible'){
+    setLiveStatus(LIVE.status === 'online' ? 'online' : 'reconnecting', 'ازسرگیری');
+    pingHealth();
+    loadState();
+  }
+});
+
+setLiveStatus('reconnecting', IS_DESKTOP ? 'پنجره دسکتاپ' : 'مرورگر');
+pingHealth();
 loadState().then(()=>{
-  // اگر خالی است یک اسکن اجباری
   if(!(STATE?.analyses||[]).length) runScan();
 });
-setInterval(loadState, 60000);
 </script>
 </body>
 </html>

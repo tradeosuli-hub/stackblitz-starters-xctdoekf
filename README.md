@@ -4,7 +4,7 @@
 
 > **فقط تحلیل.** هیچ سفارشی به صرافی ارسال نمی‌شود. خروجی‌ها مدل/ایجنت هستند — تضمین سود نیست.
 
-## اجرا
+## اجرا (وب)
 
 ```bash
 npm install
@@ -13,6 +13,24 @@ npm start
 ```
 
 سرویس روی `0.0.0.0:$PORT` (پیش‌فرض ۳۰۰۰) گوش می‌دهد — سازگار با Render.
+
+## اپ دسکتاپ (Electron)
+
+پنجرهٔ بومی لپ‌تاپ؛ موتور Express داخل همان پروسه بالا می‌آید و با نوار وضعیت زنده + reconnect خودکار آنلاین می‌ماند (بدون «مرورگر را باز کن و رفرش کن»).
+
+```bash
+npm install
+npm run desktop          # حالت توسعه
+npm run desktop:build    # نصب‌کننده برای سیستم فعلی
+```
+
+| سیستم | خروجی build |
+|--------|-------------|
+| Linux | `dist/*.AppImage` و `.deb` |
+| Windows | NSIS `.exe` (`desktop:build:win`) |
+| macOS | DMG (`desktop:build:mac` روی مک) |
+
+جزئیات: `desktop/README.md`.
 
 ## دادهٔ LIVE در برابر DEMO
 
