@@ -2,6 +2,7 @@
 
 import { settleRow, feeInR } from '../server/desk/paper.js';
 import { costInR } from '../server/desk/setups.js';
+import { regimeFromDominanceSeries } from '../server/desk/feeds.js';
 
 function assert(name, cond, detail = '') {
   if (!cond) {
@@ -37,5 +38,26 @@ const fee = feeInR(100, 99, 0.0018);
 assert('fee_in_r', Math.abs(fee - 0.18) < 1e-9, String(fee));
 assert('fee_gate', costInR(100, 99.5, 0.0015) >= 0.25, String(costInR(100, 99.5, 0.0015)));
 assert('fee_gate_wide_stop_passes', costInR(100, 98, 0.0015) < 0.25, String(costInR(100, 98, 0.0015)));
+
+const hour = 3_600_000;
+const now = 80 * hour;
+function series(usdtAt) {
+  return Array.from({ length: 64 }, (_, i) => ({
+    t: i * hour,
+    usdtD: usdtAt(i),
+    btcD: 50
+  }));
+}
+const short = regimeFromDominanceSeries(series(() => 10).slice(0, 20), now);
+assert('regime_short_series', short.regime === 'INSUFFICIENT' && short.ok === false, short.reason);
+
+const rising = regimeFromDominanceSeries(series((i) => 10 + i * 0.2), now);
+assert('regime_usdt_up_bearish', rising.regime === 'BEARISH' && rising.ok === true, JSON.stringify(rising));
+
+const falling = regimeFromDominanceSeries(series((i) => 20 - i * 0.2), now);
+assert('regime_usdt_down_bullish', falling.regime === 'BULLISH' && falling.ok === true, JSON.stringify(falling));
+
+const flat = regimeFromDominanceSeries(series(() => 10.2), now);
+assert('regime_flat_range', flat.regime === 'RANGE' && flat.ok === true, JSON.stringify(flat));
 
 if (!process.exitCode) console.log('PASS desk paper checks');

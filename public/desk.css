@@ -42,7 +42,7 @@ a{color:var(--ice);text-decoration:none}
 .metric{padding:6px 10px;min-width:0}
 .metric .k{color:var(--mu);font-size:11px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .metric .v{font-size:22px;font-weight:800;letter-spacing:-.02em;direction:ltr;text-align:right}
-.metric .s{color:var(--mu);font-size:11px}
+.metric .s{color:var(--mu);font-size:11px;overflow-wrap:anywhere}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:8px;min-height:0}
 .chartwrap{position:relative;min-height:0;background:#0b1220;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 #chart{position:absolute;inset:36px 0 0 0}
@@ -58,14 +58,27 @@ a{color:var(--ice);text-decoration:none}
 .lvl b{direction:ltr}
 .gate{color:var(--warn);font-weight:700;font-size:16px;margin:8px 0}
 .note{color:var(--mu);font-size:12px}
-.rail{display:flex;gap:8px;overflow-x:auto;padding:8px}
-.card{flex:0 0 210px;border:1px solid var(--line);border-radius:10px;padding:8px;background:#0c1422}
-.card .t{font-weight:700}
+.rail{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+  padding:6px;
+  overflow:visible;
+}
+.card{
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:6px 8px;
+  background:#0c1422;
+}
+.card .t{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card .note,.card .op,.card .st{overflow-wrap:anywhere}
 .card .st{font-size:11px;font-weight:700}
 .card .st.pass{color:var(--ok)}
 .card .st.fail{color:var(--bad)}
 .card .st.unavailable{color:var(--warn)}
-.card .op{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ice);font-size:11px}
+.card .op{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);color:var(--ice);font-size:11px}
 .journal{padding:8px 10px}
 .jgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .jcell{min-width:0}
@@ -76,5 +89,6 @@ a{color:var(--ice);text-decoration:none}
 @media (max-width:980px){
   .desk{height:auto}
   .stage,.top,.jgrid{grid-template-columns:1fr}
+  .rail{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chartwrap{height:420px}
 }

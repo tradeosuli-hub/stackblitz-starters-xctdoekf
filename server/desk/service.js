@@ -129,9 +129,10 @@ export class DeskService {
       return { signal: null, gate: { id: 'dominance_unavailable', fa: 'دامیننس PROXY در دسترس نیست' } };
     }
     if (!dominance.ok) {
+      const why = dominance.reason ? ` — ${dominance.reason}` : '';
       return {
         signal: null,
-        gate: { id: 'dominance_regime', fa: `رژیم دامیننس ${dominance.regime} سیگنال را نگه داشته` }
+        gate: { id: 'dominance_regime', fa: `رژیم دامیننس ${dominance.regime} سیگنال را نگه داشته${why}` }
       };
     }
     if (!btcTrend || btcTrend === 'unknown') {
@@ -231,8 +232,8 @@ export class DeskService {
     const read = pack?.read;
     const btcOk = this.btc?.trend4h && this.btc.trend4h !== 'unknown';
     return [
-      card('usdt', 'USDT.D', 'سهم تتر از سبد مارکت‌کپ CoinGecko', dom?.usdtD == null ? 'unavailable' : 'pass', dom?.usdtD == null ? (dom?.reason || 'unavailable') : `${dom.usdtD.toFixed(3)}`, 'PROXY', op),
-      card('btcd', 'BTC.D', 'سهم بیت‌کوین از همان سبد، بعد از USDT.D', dom?.btcD == null ? 'unavailable' : 'pass', dom?.btcD == null ? (dom?.reason || 'unavailable') : `${dom.btcD.toFixed(3)}`, 'PROXY', op),
+      card('usdt', 'USDT.D', 'سهم تتر از سبد مارکت‌کپ CoinGecko، سپس سری ساعتی', dom?.usdtD == null ? 'unavailable' : (dom.regime === 'INSUFFICIENT' ? 'fail' : 'pass'), dom?.usdtD == null ? (dom?.reason || 'unavailable') : `${dom.usdtD.toFixed(3)} · ${dom.regime || 'INSUFFICIENT'} · ${dom.bars1h || 0} کندل ۱س`, 'PROXY', op),
+      card('btcd', 'BTC.D', 'سهم بیت‌کوین از همان سبد، بعد از USDT.D', dom?.btcD == null ? 'unavailable' : (dom.btc1hDir ? 'pass' : 'fail'), dom?.btcD == null ? (dom?.reason || 'unavailable') : `${dom.btcD.toFixed(3)} · ۱س ${dom.btc1hDir || 'unavailable'}`, 'PROXY', op),
       card('cryptocap', 'CRYPTOCAP', 'سری TradingView CRYPTOCAP', 'unavailable', 'فید عمومی CRYPTOCAP در این مسیر نیست', 'unavailable', op),
       card('btc4h', 'BTC 4H', 'جهت ۴ ساعته بیت‌کوین از کندل Bitunix', btcOk ? 'pass' : 'unavailable', btcOk ? this.btc.trend4h : 'unavailable', 'LIVE', op),
       card('feed', 'Bitunix', 'کندل عمومی فیوچرز نماد انتخابی', pack ? 'pass' : 'unavailable', pack ? `${pack.symbol} LIVE` : 'کندل Bitunix نیامد', pack ? 'LIVE' : 'LIVE', op),

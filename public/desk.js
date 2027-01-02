@@ -158,7 +158,8 @@ function render(data) {
   const dom = data.dominance || {};
   setText('usdtD', dom.usdtD == null ? 'unavailable' : fmt(dom.usdtD, 3));
   setText('btcD', dom.btcD == null ? 'unavailable' : fmt(dom.btcD, 3));
-  setText('regime', `رژیم PROXY: ${dom.regime || 'unavailable'} · CRYPTOCAP unavailable`);
+  const bars = dom.bars1h ? ` · ${dom.bars1h}س` : '';
+  setText('regime', `رژیم PROXY: ${dom.regime || 'unavailable'}${bars} · CRYPTOCAP unavailable`);
   const btc = data.btc || {};
   setText('btc4h', btc.status === 'unavailable' || !btc.trend4h ? 'unavailable' : btc.trend4h);
   const feed = document.getElementById('feedPill');
