@@ -45,8 +45,9 @@ npm run desktop:build    # نصب‌کننده برای سیستم فعلی
 
 | لایه | پیش‌فرض | توضیح |
 |------|---------|--------|
-| کندل ۱۵m/1h | **LIVE** | Binance Futures عمومی؛ در صورت قطع، Bitunix؛ در نهایت DEMO مصنوعی اگر `MARKET_DATA_MODE=auto` |
-| دامیننس | **LIVE PROXY** / DEMO | CoinGecko `BTC.D` تقریبی — سری کامل CRYPTOCAP:USDT.D/DXY نیاز به فید خصوصی دارد |
+| کندل ۱۵m/1h | **LIVE** | Bitunix Futures عمومی؛ در صورت قطع، Binance؛ در نهایت DEMO مصنوعی اگر `MARKET_DATA_MODE=auto` |
+| دامیننس | **LIVE PROXY** / DEMO | CoinGecko درصد USDT.D/USDC.D/BTC.D/ETH.D — CRYPTOCAP کامل نیاز به فید خصوصی allowlistشده دارد |
+| خبر / DXY / پول بزرگ | **LIVE** یا BLOCKED | RSS عمومی، Yahoo DXY، Bitunix/OKX/Gate — فقط زمینه، بدون سیگنال |
 | اجرا | هرگز | فقط ژورنال کاغذی پس از تأیید دستی |
 
 برچسب‌ها در UI: `LIVE` / `LIVE PROXY` / `DEMO` / `کاغذی`.
@@ -65,7 +66,7 @@ npm run desktop:build    # نصب‌کننده برای سیستم فعلی
 ## بک‌تست و صحت‌سنجی
 
 ```bash
-IGNORE_TEHRAN_CLOCK=1 npm run verify    # health + live scan + pipeline smoke
+IGNORE_TEHRAN_CLOCK=1 npm run verify    # health + live scan + agent/source checks
 npm run backtest                        # historical Hamid probe→confirm on public klines
 IGNORE_TEHRAN_CLOCK=1 npm run test:pipeline
 ```
@@ -78,6 +79,7 @@ IGNORE_TEHRAN_CLOCK=1 npm run test:pipeline
 - `GET /api/health`
 - `GET /api/meta`
 - `GET /api/dominance`
+- `GET /api/agents` / `GET /api/sources` / `POST /api/agents/refresh`
 - `GET /api/scan?force=1`
 - `GET /api/state` / `/api/signals`
 - `POST /api/approve-signal` `{ "id": "..." }`

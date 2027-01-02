@@ -3,11 +3,21 @@ import { getDominanceSnapshot, engineClockOk } from './dominance.js';
 import { analyzeSymbol } from './engine.js';
 import { classifyRecord, mergeLedger } from './relay.js';
 import { getKlines } from '../market/klines.js';
+import { parseSymbol } from '../runtime/validate.js';
+import { latestContext, latestDominance } from '../agents/hub.js';
 
 function parseSymbols() {
   const raw = process.env.SCAN_SYMBOLS || '';
-  if (!raw.trim()) return DEFAULT_SYMBOLS;
-  return raw.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
+  const list = (!raw.trim() ? DEFAULT_SYMBOLS : raw.split(',').map((s) => s.trim()).filter(Boolean));
+  const out = [];
+  for (const s of list) {
+    try {
+      out.push(parseSymbol(s));
+    } catch {
+      /* skip invalid */
+    }
+  }
+  return out.length ? out : DEFAULT_SYMBOLS;
 }
 
 export class ScanService {
@@ -50,7 +60,10 @@ export class ScanService {
       journal: this.journal,
       marketModes: [...this.marketModes],
       engineClockOk: engineClockOk(),
-      errors: this.errors.slice(-10)
+      errors: this.errors.slice(-10),
+      context: latestContext(),
+      analysisOnly: true,
+      orderPlacement: false
     };
   }
 
@@ -76,12 +89,9 @@ export class ScanService {
   }
 
   async runScan({ force = false } = {}) {
-    // Wait for in-flight scan instead of returning a half-empty snapshot
-    // (bootstrap kicks an initial scan; /api/scan?force=1 must not race it).
     while (this._inFlight) {
       const snap = await this._inFlight;
       if (!force) return snap || this.snapshot();
-      // force=true: loop until lock free, then start a fresh pass
     }
 
     this.running = true;
@@ -110,7 +120,7 @@ export class ScanService {
     }
 
     const prefer = process.env.DOMINANCE_MODE || 'auto';
-    this.dominance = await getDominanceSnapshot(prefer);
+    this.dominance = latestDominance() || await getDominanceSnapshot(prefer);
 
     if (!this.dominance.ok && !force) {
       this.lastScan = {

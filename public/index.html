@@ -564,7 +564,9 @@ code{font-family:Outfit,ui-monospace,monospace;font-size:.92em;direction:ltr;uni
           </div>
           <div class="dom-meta">
             <div class="row"><span class="mute">رژیم</span><b id="domRegime">—</b></div>
+            <div class="row"><span class="mute">USDT.D پروکسی</span><b id="domUsdt">—</b></div>
             <div class="row"><span class="mute">BTC.D پروکسی</span><b id="domBtc">—</b></div>
+            <div class="row"><span class="mute">کیفیت منبع</span><b id="srcHealth">—</b></div>
             <div class="row"><span class="mute">تغییر ۲۴س مارکت</span><b id="domChg">—</b></div>
             <div class="row"><span class="mute">تهران</span><b id="domTehran">—</b></div>
           </div>
@@ -687,6 +689,8 @@ function paintDominance(d){
   ring.style.strokeDashoffset = String(CIRC * (1 - pct));
   ring.style.stroke = ok ? 'var(--ice-bright)' : (d.mode==='demo' ? 'var(--warn)' : 'var(--bad)');
   $('#domRegime').textContent = d.regime || '—';
+  const usdtEl = $('#domUsdt');
+  if(usdtEl) usdtEl.textContent = d.usdtDominance!=null ? faNum(d.usdtDominance)+'٪' : '—';
   $('#domBtc').textContent = d.btcDominance!=null ? faNum(d.btcDominance)+'٪' : '—';
   $('#domChg').textContent = d.marketCapChange24h!=null ? faNum(d.marketCapChange24h)+'٪' : '—';
   $('#domTehran').textContent = d.tehran || '—';
@@ -755,6 +759,15 @@ async function loadState(){
     const r = await fetch('/api/state',{cache:'no-store'});
     if(!r.ok) throw new Error('state');
     STATE = await r.json();
+    try{
+      const ar = await fetch('/api/agents',{cache:'no-store'});
+      if(ar.ok){
+        const hub = await ar.json();
+        const c = hub.sources?.counts || {};
+        const el = $('#srcHealth');
+        if(el) el.textContent = `LIVE ${c.live||0} · PROXY ${c.live_proxy||0} · DEMO ${c.demo||0} · BLOCKED ${c.blocked||0}`;
+      }
+    }catch{ /* keep last label */ }
     LIVE.failStreak = 0;
     LIVE.backoffMs = 2000;
     LIVE.lastOkAt = Date.now();
