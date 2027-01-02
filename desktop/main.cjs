@@ -59,7 +59,7 @@ function createWindow(port) {
     height: 860,
     minWidth: 900,
     minHeight: 640,
-    title: 'پول ساختن — تریدر دسکتاپ',
+    title: 'پول ساختن — میز کاغذی',
     backgroundColor: '#0b0c0e',
     show: false,
     autoHideMenuBar: true,
@@ -72,7 +72,7 @@ function createWindow(port) {
   });
 
   mainWindow.once('ready-to-show', () => mainWindow.show());
-  mainWindow.loadURL(`http://${DESKTOP_HOST}:${port}/app.html?desktop=1`);
+  mainWindow.loadURL(`http://${DESKTOP_HOST}:${port}/desk.html?desktop=1`);
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);

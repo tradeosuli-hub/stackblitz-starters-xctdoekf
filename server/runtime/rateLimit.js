@@ -52,6 +52,7 @@ export async function waitForToken(key, { ratePerMin, burst, maxWaitMs = 4000 } 
 export function hostRate(host) {
   if (host.includes('coingecko')) return { ratePerMin: 12, burst: 6 };
   if (host.includes('yahoo')) return { ratePerMin: 12, burst: 3 };
+  if (host.includes('bitunix')) return { ratePerMin: 120, burst: 30 };
   return { ratePerMin: 90, burst: 24 };
 }
 

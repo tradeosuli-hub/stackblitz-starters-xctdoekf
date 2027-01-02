@@ -17,5 +17,5 @@ export function applyHttpGuards(app) {
     next();
   });
 
-  app.use('/api', ipRateLimit({ windowMs: 60_000, max: Number(process.env.API_RATE_LIMIT_PER_MIN || 90) }));
+  app.use('/api', ipRateLimit({ windowMs: 60_000, max: Number(process.env.API_RATE_LIMIT_PER_MIN || 180) }));
 }
