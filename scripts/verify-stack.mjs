@@ -93,6 +93,27 @@ try {
     pass('market_klines', `${mkt.json.source} mode=${mkt.json.mode} n=${mkt.json.klines.length}`);
   } else fail('market_klines', JSON.stringify(mkt.json).slice(0, 160));
 
+  const deskPage = await fetch(`${base}/desk.html`);
+  const deskHtml = await deskPage.text();
+  if (deskPage.status === 200 && deskHtml.includes('میز کاغذی') && deskHtml.includes('USDT.D')) {
+    pass('desk_page', 'desk.html');
+  } else fail('desk_page', String(deskPage.status));
+
+  const landing = await fetch(`${base}/`);
+  const landingHtml = await landing.text();
+  if (landing.status === 200 && landingHtml.includes('پول ساختن') && landingHtml.includes('app.html')) {
+    pass('landing_kept', 'cinematic / and app.html link');
+  } else fail('landing_kept', String(landing.status));
+
+  const ops = await fetch(`${base}/app.html`);
+  if (ops.status === 200) pass('app_html_kept');
+  else fail('app_html_kept', String(ops.status));
+
+  const deskApi = await get('/api/desk?symbol=BTCUSDT');
+  if (deskApi.status === 200 && deskApi.json.paperOnly && deskApi.json.orderPlacement === false && deskApi.json.journal?.fairBacktest?.meanNetR === -0.151) {
+    pass('desk_api', `signal=${deskApi.json.signal ? deskApi.json.signal.symbol : 'none'} gate=${deskApi.json.gate?.id || 'none'}`);
+  } else fail('desk_api', JSON.stringify(deskApi.json).slice(0, 180));
+
   // desktop scripts present
   const { readFileSync } = await import('fs');
   const { fileURLToPath } = await import('url');

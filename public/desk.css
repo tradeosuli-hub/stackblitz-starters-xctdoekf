@@ -1,0 +1,94 @@
+:root{
+  --ink:#070b14;
+  --panel:#101826;
+  --line:rgba(214,226,240,.12);
+  --tx:#eef3f8;
+  --mu:#8ea0b5;
+  --ice:#9bb6cb;
+  --ok:#7fbf8a;
+  --bad:#d36b76;
+  --warn:#d4b35a;
+  --proxy:#8eb4d8;
+  --live:#7fbf8a;
+  --demo:#d4b35a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--tx);font:13px/1.45 Vazirmatn,Tahoma,sans-serif}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(900px 420px at 100% -10%, rgba(70,110,150,.18), transparent 55%),
+    radial-gradient(700px 360px at 0% 100%, rgba(40,70,60,.16), transparent 50%),
+    var(--ink);
+}
+button,select{font:inherit;color:inherit}
+a{color:var(--ice);text-decoration:none}
+.desk{height:100vh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px;padding:8px}
+.top,.signal,.rail,.journal,.brandbar{
+  background:rgba(16,24,38,.92);
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+.brandbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;gap:12px}
+.brand{font-weight:800;font-size:16px}
+.brand span{color:var(--mu);font-weight:500;font-size:12px;margin-right:8px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:11px;color:var(--mu)}
+.pill.live{color:var(--live);border-color:rgba(127,191,138,.35)}
+.pill.proxy{color:var(--proxy);border-color:rgba(142,180,216,.4)}
+.pill.demo{color:var(--demo);border-color:rgba(212,179,90,.4)}
+.pill.bad{color:var(--bad)}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px}
+.metric{padding:6px 10px;min-width:0}
+.metric .k{color:var(--mu);font-size:11px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.metric .v{font-size:22px;font-weight:800;letter-spacing:-.02em;direction:ltr;text-align:right}
+.metric .s{color:var(--mu);font-size:11px;overflow-wrap:anywhere}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:8px;min-height:0}
+.chartwrap{position:relative;min-height:0;background:#0b1220;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#chart{position:absolute;inset:36px 0 0 0}
+.chartbar{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid var(--line)}
+.chartbar select{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.ob{
+  position:absolute;pointer-events:none;border:1px solid rgba(142,180,216,.7);
+  background:rgba(142,180,216,.12);z-index:2;
+}
+.signal{padding:12px;overflow:auto}
+.signal h2{margin:0 0 8px;font-size:14px}
+.lvl{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lvl b{direction:ltr}
+.gate{color:var(--warn);font-weight:700;font-size:16px;margin:8px 0}
+.note{color:var(--mu);font-size:12px}
+.rail{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+  padding:6px;
+  overflow:visible;
+}
+.card{
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:6px 8px;
+  background:#0c1422;
+}
+.card .t{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card .note,.card .op,.card .st{overflow-wrap:anywhere}
+.card .st{font-size:11px;font-weight:700}
+.card .st.pass{color:var(--ok)}
+.card .st.fail{color:var(--bad)}
+.card .st.unavailable{color:var(--warn)}
+.card .op{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);color:var(--ice);font-size:11px}
+.journal{padding:8px 10px}
+.jgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.jcell{min-width:0}
+.jcell{border:1px solid var(--line);border-radius:10px;padding:8px}
+.jcell .k{color:var(--mu);font-size:11px}
+.jcell .v{font-size:20px;font-weight:800;direction:ltr;text-align:right}
+.disclaimer{color:var(--mu);font-size:11px;margin-top:6px}
+@media (max-width:980px){
+  .desk{height:auto}
+  .stage,.top,.jgrid{grid-template-columns:1fr}
+  .rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chartwrap{height:420px}
+}

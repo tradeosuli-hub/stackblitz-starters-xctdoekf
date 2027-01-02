@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پول ساختن — میز کاغذی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/desk.css">
+</head>
+<body>
+<div class="desk">
+  <header class="brandbar">
+    <div class="brand">پول ساختن <span>میز کاغذی · بدون سفارش زنده</span></div>
+    <div class="pills">
+      <span class="pill demo">PAPER</span>
+      <span class="pill" id="feedPill">فید: …</span>
+      <a href="/">لندینگ</a>
+      <a href="/app.html">داشبورد قبلی</a>
+    </div>
+  </header>
+
+  <section class="top" aria-label="دامیننس و جهت بیت‌کوین">
+    <div class="metric">
+      <div class="k">USDT.D <span class="pill proxy">PROXY</span></div>
+      <div class="v" id="usdtD">—</div>
+      <div class="s">سبد CoinGecko · نه CRYPTOCAP</div>
+    </div>
+    <div class="metric">
+      <div class="k">BTC.D <span class="pill proxy">PROXY</span></div>
+      <div class="v" id="btcD">—</div>
+      <div class="s" id="regime">رژیم: —</div>
+    </div>
+    <div class="metric">
+      <div class="k">جهت ۴ ساعته BTC <span class="pill live">LIVE</span></div>
+      <div class="v" id="btc4h">—</div>
+      <div class="s">Bitunix futures</div>
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="chartwrap">
+      <div class="chartbar">
+        <div>
+          <label for="symbol">نماد</label>
+          <select id="symbol"></select>
+        </div>
+        <div id="chartMeta" class="note">چارت ۱۵ دقیقه</div>
+      </div>
+      <div id="chart"></div>
+      <div id="obBox" class="ob" hidden></div>
+    </div>
+    <aside class="signal" id="signalPane">
+      <h2>سیگنال جاری</h2>
+      <div class="note">فقط یک سیگنال یکتا، یا دروازه‌ای که آن را نگه داشته.</div>
+      <div id="signalBody"></div>
+    </aside>
+  </section>
+
+  <section class="rail" id="rail" aria-label="شواهد ایجنت"></section>
+
+  <section class="journal">
+    <div class="jgrid">
+      <div class="jcell">
+        <div class="k">برد ناخالص <span class="pill demo" id="jLabel">DEMO</span></div>
+        <div class="v" id="grossWin">—</div>
+        <div class="note" id="grossNote">ژورنال کاغذی زنده</div>
+      </div>
+      <div class="jcell">
+        <div class="k">trail در برابر target</div>
+        <div class="v" id="trailTarget">—</div>
+        <div class="note">خروج تریل جدا از برخورد TP1</div>
+      </div>
+      <div class="jcell">
+        <div class="k">میانگین R خالص بعد از کارمزد ۰٫۱۸٪</div>
+        <div class="v" id="netR">—</div>
+        <div class="note">کشش کارمزد کنار عدد ناخالص</div>
+      </div>
+    </div>
+    <div class="disclaimer" id="fairNote"></div>
+  </section>
+</div>
+<script src="/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/desk.js"></script>
+</body>
+</html>

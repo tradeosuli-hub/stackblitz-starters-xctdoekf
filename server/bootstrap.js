@@ -17,6 +17,7 @@ import { parseInterval, parseLimit, parseMode, parseNote, parseRecordId, parseSy
 import { startAgentHub, refreshAgents, hubSnapshot, stopAgentHub } from './agents/hub.js';
 import { qualitySummary } from './runtime/sourceHealth.js';
 import { redact } from './runtime/secrets.js';
+import { desk } from './desk/service.js';
 
 dotenv.config();
 
@@ -153,6 +154,25 @@ export function createApp() {
     res.json({ journal: scanner.journal });
   });
 
+  app.get('/api/desk', async (req, res) => {
+    try {
+      const symbol = parseSymbol(req.query.symbol || 'BTCUSDT');
+      if (!desk.lastScan && !desk.running) {
+        desk.refresh().catch((e) => console.error('desk refresh', redact(e.message)));
+      }
+      if (!desk.bySymbol.has(symbol) && (desk.lastScan || desk.running)) {
+        await desk.ensureSymbol(symbol);
+      }
+      res.json(desk.snapshot(symbol));
+    } catch (e) {
+      res.status(e.status || 500).json({ error: redact(e.message) });
+    }
+  });
+
+  app.get(['/desk', '/desk.html'], (_req, res) => {
+    res.sendFile(join(ROOT, 'public', 'desk.html'));
+  });
+
   app.get('/api/market/:symbol', async (req, res) => {
     try {
       const symbol = parseSymbol(req.params.symbol);
@@ -192,6 +212,7 @@ export async function startServer(opts = {}) {
   console.log(`Trader app on http://${HOST}:${boundPort}`);
 
   startAgentHub();
+  desk.start();
   scanner.runScan({ force: true }).catch((e) => console.error('initial scan', redact(e.message)));
   const timer = setInterval(() => {
     scanner.runScan({ force: process.env.IGNORE_TEHRAN_CLOCK === '1' }).catch(() => {});
@@ -199,6 +220,9 @@ export async function startServer(opts = {}) {
   if (typeof timer.unref === 'function') timer.unref();
 
   server._scanTimer = timer;
-  server._stopAgents = stopAgentHub;
+  server._stopAgents = () => {
+    stopAgentHub();
+    desk.stop();
+  };
   return { server, port: boundPort, host: HOST, scanner, SCAN_MS };
 }
