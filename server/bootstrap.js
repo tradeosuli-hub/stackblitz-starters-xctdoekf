@@ -19,7 +19,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const ROOT = join(__dirname, '..');
 
-export const APP_VERSION = '5.1.0-desktop';
+export const APP_VERSION = '5.2.0-site';
 
 export function createApp() {
   const app = express();

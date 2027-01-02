@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پول ساختن — داشبورد تریدر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c0e;--bg2:#111217;--pn:#181b1f;--bd:#2c3235;
+  --tx:#d8d9da;--mu:#8e8e8e;--dim:#6e6e6e;
+  --gr:#73bf69;--rd:#f2495c;--ye:#fade2a;--bl:#5794f2;--or:#ff9830;
+  --hdr:56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.65 Vazirmatn,Tahoma,sans-serif}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(1200px 500px at 90% -10%, #1a2433 0%, transparent 55%),
+    radial-gradient(900px 400px at -10% 20%, #152018 0%, transparent 50%),
+    var(--bg);
+}
+a{color:#9cc2ff;text-decoration:none}
+header.top{
+  position:sticky;top:0;z-index:30;
+  background:rgba(11,12,14,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--bd);
+  padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;
+  align-items:center;justify-content:space-between;min-height:var(--hdr);
+}
+header .brand{font-size:16px;font-weight:800;letter-spacing:-.02em;color:#fff}
+header .brand span{color:var(--gr);font-weight:600;font-size:12px;margin-right:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;
+  border-radius:999px;padding:2px 9px;border:1px solid var(--bd);background:#142018;color:var(--mu);
+}
+.pill.live{color:var(--gr);border-color:#1f3b23;background:#142018}
+.pill.demo{color:var(--ye);border-color:#3b351f;background:#1c1a10}
+.pill.blocked{color:var(--rd);border-color:#3b1f23;background:#1c1012}
+.pill.reconnecting{color:var(--or);border-color:#3b2a1f;background:#1c1510}
+.livebar{
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;
+  padding:8px 14px;border-bottom:1px solid var(--bd);background:rgba(20,24,28,.9);
+  font-size:12px;
+}
+.livebar .dot{
+  width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:6px;
+  background:var(--mu);box-shadow:0 0 0 0 rgba(115,191,105,.55);
+}
+.livebar.online .dot{background:var(--gr);animation:pulse 1.8s ease-out infinite}
+.livebar.reconnecting .dot{background:var(--or);animation:pulse 1s ease-out infinite}
+.livebar.offline .dot{background:var(--rd)}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(115,191,105,.5)}
+  70%{box-shadow:0 0 0 8px rgba(115,191,105,0)}
+  100%{box-shadow:0 0 0 0 rgba(115,191,105,0)}
+}
+.livebar .meta{color:var(--mu)}
+.livebar b{color:var(--tx);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 14px 6px}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent,#2c3235)}
+.kpi .l{color:var(--mu);font-size:11px;margin-bottom:2px}
+.kpi .v{font-size:20px;font-weight:800;line-height:1.25;margin:0}
+.kpi .s{color:var(--mu);font-size:11.5px;margin-top:3px}
+.kpi.ok{--accent:var(--gr)}.kpi.warn{--accent:var(--ye)}.kpi.fail{--accent:var(--rd)}.kpi.info{--accent:var(--bl)}
+nav.tabs{
+  position:sticky;top:var(--hdr);z-index:25;background:rgba(11,12,14,.96);
+  border-bottom:1px solid var(--bd);display:flex;gap:2px;padding:0 8px;overflow-x:auto;
+}
+nav.tabs button{
+  flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;
+  color:var(--mu);padding:12px 12px;font:inherit;font-weight:600;cursor:pointer;
+}
+nav.tabs button.active{color:#fff;border-bottom-color:var(--bl)}
+main{padding:12px 14px 40px;max-width:1100px;margin:0 auto}
+.note{background:#141619;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;color:var(--mu);font-size:12.5px;margin-bottom:12px}
+.card{
+  background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:10px;
+  border-right:3px solid var(--gr);
+}
+.card.short{border-right-color:var(--rd)}
+.card.probe{border-right-color:var(--or)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.sym{font-weight:800;font-size:15px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+.badge.long{background:#142018;color:var(--gr)}
+.badge.short{background:#1c1012;color:var(--rd)}
+.badge.paper{background:#1c1a10;color:var(--ye)}
+.badge.live{background:#10181c;color:var(--bl)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;text-align:center}
+.grid3 div{background:#111217;border-radius:8px;padding:8px;font-size:12px}
+.grid3 b{display:block;font-size:14px;margin-top:2px}
+.btn{
+  width:100%;margin-top:8px;border:0;border-radius:8px;padding:10px;
+  background:var(--bl);color:#fff;font:inherit;font-weight:700;cursor:pointer;
+}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+.actions{display:flex;gap:8px;margin:8px 0 14px}
+.actions .btn{width:auto;flex:1}
+.muted{color:var(--mu);font-size:12px}
+.param{display:inline-block;margin:2px 0 2px 6px;padding:1px 6px;border-radius:4px;font-size:11px;background:#111217;border:1px solid var(--bd)}
+.param.ok{border-color:#1f3b23;color:var(--gr)}
+.param.no{border-color:#3b1f23;color:var(--rd)}
+.param.na{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border-bottom:1px solid var(--bd);padding:8px 6px;text-align:right}
+th{color:var(--mu);font-weight:600}
+.hidden{display:none}
+footer{padding:16px 14px 28px;color:var(--dim);font-size:11.5px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">پول ساختن <span>روش حمید · فقط تحلیل</span></div>
+  <div class="pills" id="statusPills">
+    <span class="pill">در حال بارگذاری…</span>
+  </div>
+</header>
+
+<div class="livebar reconnecting" id="liveBar" aria-live="polite">
+  <div>
+    <span class="dot" aria-hidden="true"></span>
+    <b id="liveLabel">در حال اتصال…</b>
+    <span class="meta" id="liveDetail"> —</span>
+  </div>
+  <div class="meta" id="liveMeta">همگام‌سازی خودکار فعال است</div>
+</div>
+
+<section class="kpis" id="kpis"></section>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="signals" class="active">سیگنال‌ها</button>
+  <button data-tab="probes">هشدارها</button>
+  <button data-tab="watches">زیر نظر</button>
+  <button data-tab="dominance">دامیننس</button>
+  <button data-tab="watch">نقشه ارزها</button>
+  <button data-tab="journal">ژورنال</button>
+</nav>
+
+<main>
+  <div class="note" id="disclaimer">
+    خروجی‌ها <b>مدل/ایجنت</b> هستند، نه توصیهٔ مالی و نه تضمین سود.
+    کندل‌ها در صورت دسترسی <b>LIVE</b> از API عمومی صرافی؛ دامیننس اغلب <b>LIVE PROXY</b> یا <b>DEMO</b>.
+    هیچ سفارشی ثبت نمی‌شود.
+  </div>
+  <div class="actions">
+    <button class="btn" id="btnScan">اسکن دوباره (اجباری)</button>
+    <button class="btn ghost" id="btnRefresh">بازخوانی وضعیت</button>
+  </div>
+
+  <section id="view-signals"></section>
+  <section id="view-probes" class="hidden"></section>
+  <section id="view-watches" class="hidden"></section>
+  <section id="view-dominance" class="hidden"></section>
+  <section id="view-watch" class="hidden"></section>
+  <section id="view-journal" class="hidden"></section>
+</main>
+
+<footer>
+  پروژه پول ساختن · هم‌تراز با منطق probe/confirm و دروازهٔ دامیننس اول · نسخه ۵
+</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let STATE = null;
+let TAB = 'signals';
+const IS_DESKTOP = !!(window.pulDesktop?.isDesktop) || new URLSearchParams(location.search).has('desktop');
+const LIVE = {
+  status: 'reconnecting', // online | reconnecting | offline
+  lastOkAt: null,
+  failStreak: 0,
+  pollTimer: null,
+  healthTimer: null,
+  backoffMs: 2000,
+  healthyPollMs: 15000,
+  healthPollMs: 5000
+};
+
+function faNum(n){
+  if(n==null||Number.isNaN(n)) return '—';
+  return Number(n).toLocaleString('fa-IR',{maximumFractionDigits:6});
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function setLiveStatus(status, detail){
+  LIVE.status = status;
+  const bar = $('#liveBar');
+  bar.className = 'livebar ' + status;
+  const labels = {
+    online: IS_DESKTOP ? 'دسکتاپ · آنلاین زنده' : 'آنلاین زنده',
+    reconnecting: 'در حال اتصال مجدد…',
+    offline: 'آفلاین — تلاش برای بازگشت'
+  };
+  $('#liveLabel').textContent = labels[status] || status;
+  $('#liveDetail').textContent = detail ? ' · ' + detail : '';
+  const last = LIVE.lastOkAt
+    ? new Date(LIVE.lastOkAt).toLocaleTimeString('fa-IR')
+    : '—';
+  $('#liveMeta').textContent = `آخرین همگام‌سازی: ${last} · بازهٔ تازه‌سازی خودکار`;
+}
+
+function modePill(modes){
+  const set = new Set(modes||[]);
+  if(set.has('demo') && set.has('live')) return '<span class="pill demo">بازار: LIVE+DEMO</span>';
+  if(set.has('demo')) return '<span class="pill demo">بازار: DEMO</span>';
+  if(set.has('live')) return '<span class="pill live">بازار: LIVE</span>';
+  return '<span class="pill">بازار: —</span>';
+}
+
+function renderPills(s){
+  const d = s.dominance || {};
+  const cls = d.mode==='demo'?'demo':(!d.ok?'blocked':'live');
+  const clock = s.engineClockOk ? '<span class="pill live">ساعت موتور: باز</span>' : '<span class="pill demo">ساعت موتور: خارج از ۰۷–۲۲</span>';
+  const connCls = LIVE.status==='online'?'live':LIVE.status==='reconnecting'?'reconnecting':'blocked';
+  const connTxt = LIVE.status==='online'?'اتصال: زنده':LIVE.status==='reconnecting'?'اتصال: در حال وصل':'اتصال: قطع';
+  $('#statusPills').innerHTML = [
+    `<span class="pill ${connCls}">${connTxt}</span>`,
+    `<span class="pill ${cls}">دامیننس: ${esc(d.label||'—')}</span>`,
+    modePill(s.marketModes),
+    clock,
+    `<span class="pill">اسکن: ${esc(s.lastScan?.at ? new Date(s.lastScan.at).toLocaleTimeString('fa-IR') : '—')}</span>`
+  ].join('');
+}
+
+function renderKpis(s){
+  const d = s.dominance || {};
+  const sigs = (s.signals||[]).length;
+  const probes = (s.probes||[]).length;
+  const watches = (s.watches||[]).length;
+  const paper = (s.ledger||[]).filter(r=>r.paperOnly||r.ledgerStatus!=='paper_sendable').length;
+  $('#kpis').innerHTML = `
+    <div class="kpi ${d.ok?'ok':'fail'}"><div class="l">🧭 دامیننس اول</div>
+      <div class="v" style="font-size:18px">${esc(d.ok?(d.regime||'—'):'مسدود')}</div>
+      <div class="s">${esc(d.label||'')} · امتیاز ${faNum(d.domScore)}</div></div>
+    <div class="kpi info"><div class="l">سیگنال تأیید (۹۰٪)</div><div class="v">${faNum(sigs)}</div>
+      <div class="s">هشدار probe: ${faNum(probes)} · زیر نظر: ${faNum(watches)}</div></div>
+    <div class="kpi warn"><div class="l">کاغذی / رد ارسال</div><div class="v">${faNum(paper)}</div>
+      <div class="s">لانگ‌ها از ۵ دسامبر فقط کاغذی</div></div>
+    <div class="kpi ${s.engineClockOk?'ok':'warn'}"><div class="l">وضعیت موتور</div>
+      <div class="v" style="font-size:18px">${s.lastScan?.skipped?'متوقف':'فعال'}</div>
+      <div class="s">${esc(s.lastScan?.reason||s.lastScan?.at||'—')}</div></div>`;
+}
+
+function paramHtml(params){
+  if(!params?.length) return '';
+  return params.map(p=>{
+    const cls = p.value===true?'ok':p.value===false?'no':'na';
+    const mark = p.value===true?'✓':p.value===false?'✗':'·';
+    return `<span class="param ${cls}" title="${esc(p.id)}">${mark} ${esc(p.fa||p.id)}</span>`;
+  }).join('');
+}
+
+function card(rec, {approve=false}={}){
+  const side = rec.side==='LONG'?'long':'short';
+  const kindCls = rec.kind==='probe'?'probe':side;
+  return `<article class="card ${kindCls}">
+    <div class="row">
+      <div class="sym">${esc(rec.symbol)} <span class="badge ${side}">${esc(rec.side)}</span>
+        <span class="badge ${rec.paperOnly?'paper':'live'}">${rec.paperOnly?'کاغذی':'قابل‌ارسال مدل'}</span>
+      </div>
+      <div class="muted">${esc(rec.labelFa||rec.kind)} · ${esc(rec.zoneKind||'')} / ${esc(rec.zoneState||'')}</div>
+    </div>
+    <div class="grid3">
+      <div>ورود<b>${faNum(rec.entry)}</b></div>
+      <div>حد ضرر<b style="color:var(--rd)">${faNum(rec.stop)}</b></div>
+      <div>${rec.t1!=null?'هدف ۱':'پیش‌امتیاز'}<b style="color:var(--gr)">${rec.t1!=null?faNum(rec.t1):faNum(rec.preScore)+'/۱۰'}</b></div>
+    </div>
+    ${rec.t2!=null?`<div class="muted">T2: ${faNum(rec.t2)} · RR: ${faNum(rec.rr)} · ledger: ${esc(rec.ledgerStatus||'—')}</div>`:
+      `<div class="muted">ledger: ${esc(rec.ledgerStatus||'—')} · ${(rec.skipReasons||[]).map(esc).join('؛ ')||'—'}</div>`}
+    <div style="margin-top:6px">${paramHtml(rec.params)}</div>
+    <div class="muted" style="margin-top:6px">${esc(rec.modelDisclaimer||'')}</div>
+    ${approve?`<button class="btn" data-approve="${esc(rec.id)}">تأیید و ذخیره در ژورنال کاغذی</button>`:''}
+  </article>`;
+}
+
+function renderSignals(s){
+  const list = s.signals||[];
+  $('#view-signals').innerHTML = list.length
+    ? list.map(r=>card(r,{approve:true})).join('')
+    : `<div class="note">سیگنال تأیید‌شده‌ای نیست. لمس ناحیه + فتیلهٔ رد + حد نصاب ۶/۱۰ و هم‌خوانی دامیننس لازم است.</div>`;
+}
+function renderProbes(s){
+  const list = s.probes||[];
+  $('#view-probes').innerHTML = list.length
+    ? list.map(r=>card(r,{approve:true})).join('')
+    : `<div class="note">هشدار probe نیست (پیش‌امتیاز ≥۷ و ناحیه ob15/ob1h/brk + دامیننس هم‌جهت).</div>`;
+}
+function renderWatches(s){
+  const list = s.watches||[];
+  $('#view-watches').innerHTML = list.length
+    ? list.map(w=>`<article class="card probe">
+        <div class="row"><div class="sym">${esc(w.symbol)} <span class="badge ${w.side==='LONG'?'long':'short'}">${esc(w.side)}</span></div>
+          <div class="muted">${esc(w.zoneKind)} / ${esc(w.zoneState)} · پیش‌امتیاز ${faNum(w.preScore)}/۱۰</div></div>
+        <div class="grid3">
+          <div>لبه / ورود آزمایشی<b>${faNum(w.probeEntry)}</b></div>
+          <div>استاپ ~۳٪<b style="color:var(--rd)">${faNum(w.probeStop)}</b></div>
+          <div>قیمت الان<b>${faNum(w.price)}</b></div>
+        </div>
+        <div style="margin-top:6px">${paramHtml(w.params)}</div>
+        <div class="muted">${esc(w.modelDisclaimer||'')}</div>
+      </article>`).join('')
+    : `<div class="note">الان هیچ ارزی روی لبهٔ ناحیه نیست. تب «نقشه ارزها» نواحی فعال را نشان می‌دهد.</div>`;
+}
+function renderDom(s){
+  const d = s.dominance||{};
+  $('#view-dominance').innerHTML = `
+    <div class="card">
+      <div class="row"><b>وضعیت دروازه</b><span class="badge ${d.mode==='demo'?'paper':'live'}">${esc(d.label||d.mode||'—')}</span></div>
+      <p class="muted">رژیم: <b>${esc(d.regime)}</b> · امتیاز: <b>${faNum(d.domScore)}</b></p>
+      <p class="muted">BTC.D پروکسی: ${faNum(d.btcDominance)}٪ · تغییر مارکت ۲۴س: ${faNum(d.marketCapChange24h)}٪</p>
+      <ul class="muted">${(d.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+      <p class="muted">تهران: ${esc(d.tehran||'—')} · به‌روزرسانی: ${esc(d.refreshedAt||'—')}</p>
+    </div>`;
+}
+function renderWatch(s){
+  const rows = (s.analyses||[]).filter(a=>a.ok).map(a=>`
+    <tr>
+      <td>${esc(a.symbol)}</td>
+      <td>${faNum(a.price)}</td>
+      <td>${faNum(a.chpos)}</td>
+      <td>${faNum(a.zones?.length)} ناحیه</td>
+      <td>${esc(a.market?.m15?.mode||'—')} / ${esc(a.market?.m15?.source||'')}</td>
+    </tr>`).join('');
+  $('#view-watch').innerHTML = `
+    <div class="card" style="border-right-color:var(--bl)">
+      <table><thead><tr><th>نماد</th><th>قیمت</th><th>جایگاه کانال</th><th>نقشه</th><th>داده</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="5">هنوز تحلیلی نیست</td></tr>'}</tbody></table>
+    </div>`;
+}
+function renderJournal(s){
+  const j = s.journal||[];
+  $('#view-journal').innerHTML = j.length
+    ? j.map(r=>card(r)).join('')
+    : `<div class="note">ژورنال خالی است. سیگنال را دستی تأیید کنید — فقط کاغذی ذخیره می‌شود.</div>`;
+}
+
+function showTab(tab){
+  TAB = tab;
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  ['signals','probes','watches','dominance','watch','journal'].forEach(id=>{
+    $(`#view-${id}`).classList.toggle('hidden', id!==tab);
+  });
+}
+
+function paint(){
+  if(!STATE) return;
+  renderPills(STATE);
+  renderKpis(STATE);
+  renderSignals(STATE);
+  renderProbes(STATE);
+  renderWatches(STATE);
+  renderDom(STATE);
+  renderWatch(STATE);
+  renderJournal(STATE);
+  showTab(TAB);
+}
+
+function clearPollTimers(){
+  if(LIVE.pollTimer){ clearTimeout(LIVE.pollTimer); LIVE.pollTimer = null; }
+  if(LIVE.healthTimer){ clearTimeout(LIVE.healthTimer); LIVE.healthTimer = null; }
+}
+
+function scheduleStatePoll(ms){
+  if(LIVE.pollTimer) clearTimeout(LIVE.pollTimer);
+  LIVE.pollTimer = setTimeout(() => { loadState().catch(()=>{}); }, ms);
+}
+
+function scheduleHealthPoll(ms){
+  if(LIVE.healthTimer) clearTimeout(LIVE.healthTimer);
+  LIVE.healthTimer = setTimeout(() => { pingHealth().catch(()=>{}); }, ms);
+}
+
+async function pingHealth(){
+  try{
+    const r = await fetch('/api/health', { cache: 'no-store' });
+    if(!r.ok) throw new Error('health '+r.status);
+    const h = await r.json();
+    LIVE.failStreak = 0;
+    LIVE.backoffMs = 2000;
+    LIVE.lastOkAt = Date.now();
+    const up = h.uptimeSec != null ? `آپتایم ${faNum(h.uptimeSec)}ث` : '';
+    setLiveStatus('online', up);
+    if(STATE) renderPills(STATE);
+    scheduleHealthPoll(LIVE.healthPollMs);
+  } catch (e){
+    LIVE.failStreak += 1;
+    const status = LIVE.failStreak >= 3 ? 'offline' : 'reconnecting';
+    setLiveStatus(status, `تلاش ${faNum(LIVE.failStreak)}`);
+    if(STATE) renderPills(STATE);
+    LIVE.backoffMs = Math.min(30000, LIVE.backoffMs * 1.6);
+    scheduleHealthPoll(LIVE.backoffMs);
+    scheduleStatePoll(LIVE.backoffMs);
+  }
+}
+
+async function loadState(){
+  try{
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    if(!r.ok) throw new Error('state '+r.status);
+    STATE = await r.json();
+    LIVE.failStreak = 0;
+    LIVE.backoffMs = 2000;
+    LIVE.lastOkAt = Date.now();
+    if(LIVE.status !== 'online') setLiveStatus('online', 'همگام');
+    paint();
+    scheduleStatePoll(LIVE.healthyPollMs);
+  } catch (e){
+    LIVE.failStreak += 1;
+    const status = LIVE.failStreak >= 3 ? 'offline' : 'reconnecting';
+    setLiveStatus(status, 'قطع موقت شبکه/سرور');
+    if(STATE) renderPills(STATE);
+    LIVE.backoffMs = Math.min(30000, Math.max(LIVE.backoffMs, 2000) * 1.5);
+    scheduleStatePoll(LIVE.backoffMs);
+  }
+}
+
+async function runScan(){
+  $('#btnScan').disabled = true;
+  try{
+    const r = await fetch('/api/scan?force=1', { cache: 'no-store' });
+    if(!r.ok) throw new Error('scan failed');
+    STATE = await r.json();
+    LIVE.lastOkAt = Date.now();
+    setLiveStatus('online', 'اسکن تازه');
+    paint();
+  } catch (e){
+    setLiveStatus('reconnecting', 'اسکن ناموفق — تلاش دوباره');
+    scheduleStatePoll(2000);
+  } finally {
+    $('#btnScan').disabled = false;
+  }
+}
+
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>showTab(b.dataset.tab));
+});
+$('#btnScan').addEventListener('click', runScan);
+$('#btnRefresh').addEventListener('click', () => loadState());
+document.body.addEventListener('click', async (e)=>{
+  const id = e.target?.dataset?.approve;
+  if(!id) return;
+  e.target.disabled = true;
+  try{
+    await fetch('/api/approve-signal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    await loadState();
+    showTab('journal');
+  } catch {
+    setLiveStatus('reconnecting', 'ذخیره ژورنال ناموفق');
+  }
+});
+
+window.addEventListener('online', () => {
+  setLiveStatus('reconnecting', 'شبکه برگشت');
+  LIVE.backoffMs = 1500;
+  pingHealth();
+  loadState();
+});
+window.addEventListener('offline', () => {
+  setLiveStatus('offline', 'بدون اینترنت');
+});
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible'){
+    setLiveStatus(LIVE.status === 'online' ? 'online' : 'reconnecting', 'ازسرگیری');
+    pingHealth();
+    loadState();
+  }
+});
+
+setLiveStatus('reconnecting', IS_DESKTOP ? 'پنجره دسکتاپ' : 'مرورگر');
+pingHealth();
+loadState().then(()=>{
+  if(!(STATE?.analyses||[]).length) runScan();
+});
+</script>
+</body>
+</html>

@@ -72,7 +72,7 @@ function createWindow(port) {
   });
 
   mainWindow.once('ready-to-show', () => mainWindow.show());
-  mainWindow.loadURL(`http://${DESKTOP_HOST}:${port}/?desktop=1`);
+  mainWindow.loadURL(`http://${DESKTOP_HOST}:${port}/app.html?desktop=1`);
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
